@@ -507,8 +507,9 @@ pdForm.addEventListener('submit', (e) => {
   const title = f.title.value.trim();
   if (!title) errs.push('Give the project a title.');
   const coverRaw = f.cover.value.trim();
-  const cover = coverRaw ? normalizeUrl(coverRaw) : '';
-  if (coverRaw && !cover) errs.push('The cover image must be an http(s) link.');
+  const isSafeRel = /^(?:\.\/|\/)?(?:data|assets)\/[A-Za-z0-9._\-\/]+$/.test(coverRaw) && !coverRaw.includes('..') && !/^[a-z]+:/i.test(coverRaw);
+  const cover = coverRaw ? (isSafeRel ? coverRaw : normalizeUrl(coverRaw)) : '';
+  if (coverRaw && !cover) errs.push('The cover image must be an http(s) link or a valid relative path (data/, /data/, ./data/, assets/).');
   if (errs.length) { $('#pd-err').textContent = errs.join(' '); return; }
   const id = uniqueSlug(slugify(f.id.value) || slugify(title), pd.index);
   const p = {

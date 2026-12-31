@@ -11,6 +11,15 @@ export const TYPES = ['page', 'video', 'image'];
 const SETTINGS_TEXT = ['displayName', 'nickname', 'role', 'location', 'about'];
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
 
+// Allow http(s) URLs OR safe relative local asset paths (data/, /data/, ./data/, assets/)
+const SAFE_REL_RE = /^(?:\.\/|\/)?(?:data|assets)\/[A-Za-z0-9._\-\/]+$/;
+const normalizeAssetUrl = (raw) => {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  if (SAFE_REL_RE.test(s) && !s.includes('..') && !/^[a-z]+:/i.test(s)) return s;
+  return normalizeUrl(s);
+};
+
 // Strip control characters (keep \n and \t in long text).
 const clean = (v, multiline = false) => String(v ?? '')
   .replace(multiline ? /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g : /[\u0000-\u001F\u007F]/g, '')
@@ -45,8 +54,8 @@ export function validateSite(input) {
   for (const k of ['linkedin', 'resumePdfUrl']) {
     const raw = clean(sIn[k]);
     if (!raw) { settings[k] = ''; continue; }
-    const u = normalizeUrl(raw);
-    if (!u) errors.push(`settings.${k} must be an http(s) URL`);
+    const u = k === 'resumePdfUrl' ? normalizeAssetUrl(raw) : normalizeUrl(raw);
+    if (!u) errors.push(k === 'resumePdfUrl' ? `settings.${k} must be an http(s) URL or a valid relative path (data/, /data/, ./data/, assets/)` : `settings.${k} must be an http(s) URL`);
     else if (u.length > LIMITS.url) errors.push(`settings.${k} is too long`);
     settings[k] = u;
   }
@@ -92,8 +101,8 @@ export function validateSite(input) {
     if (!TYPES.includes(type)) errors.push(`${label}.type must be one of ${TYPES.join(', ')}`);
 
     const coverRaw = clean(p.cover);
-    const cover = coverRaw ? normalizeUrl(coverRaw) : '';
-    if (coverRaw && !cover) errors.push(`${label}.cover must be an http(s) image URL`);
+    const cover = coverRaw ? normalizeAssetUrl(coverRaw) : '';
+    if (coverRaw && !cover) errors.push(`${label}.cover must be an http(s) image URL or a valid relative path (data/, /data/, ./data/, assets/)`);
     else if (cover.length > LIMITS.url) errors.push(`${label}.cover is too long`);
 
     // Slug: from given id, else from title. Unique: append -2, -3 ...
