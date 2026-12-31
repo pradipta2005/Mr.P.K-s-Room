@@ -1,0 +1,293 @@
+{
+    "name":  "PK XP FM Boombox",
+    "stations":  [
+                     {
+                         "id":  "bengali",
+                         "label":  "Bengali",
+                         "subtitle":  "Sangeet Bangla · Dev Da \u0026 Jeet Ganguly Nostalgia",
+                         "tracks":  [
+                                        {
+                                            "title":  "Paglu",
+                                            "artist":  "Mika Singh \u0026 Akriti Kakar",
+                                            "youtubeId":  "3JVvmxH9wsw",
+                                            "url":  "https://music.youtube.com/watch?v=3JVvmxH9wsw"
+                                        },
+                                        {
+                                            "title":  "Pagol Naki",
+                                            "artist":  "Uribaba",
+                                            "youtubeId":  "ZXM0XCT8-xM",
+                                            "url":  "https://music.youtube.com/watch?v=ZXM0XCT8-xM"
+                                        },
+                                        {
+                                            "title":  "Non - Stop Nostalgia | Jeet Ganguly | Sangeet Bangla",
+                                            "artist":  "Sangeet Bangla",
+                                            "youtubeId":  "Yw4OZoUfP_c",
+                                            "url":  "https://music.youtube.com/watch?v=Yw4OZoUfP_c"
+                                        },
+                                        {
+                                            "title":  "Hoyto Tomari Jonno",
+                                            "artist":  "Seylon Tea",
+                                            "youtubeId":  "YwCLDAC1aEw",
+                                            "url":  "https://music.youtube.com/watch?v=YwCLDAC1aEw"
+                                        },
+                                        {
+                                            "title":  "Tokhon Tomar Ekush Bochor",
+                                            "artist":  "Seylon Tea",
+                                            "youtubeId":  "30puTn5AayA",
+                                            "url":  "https://music.youtube.com/watch?v=30puTn5AayA"
+                                        },
+                                        {
+                                            "title":  "Tumi Ashbe Bole",
+                                            "artist":  "Durnibar Official",
+                                            "youtubeId":  "YfiWu5lRI1s",
+                                            "url":  "https://music.youtube.com/watch?v=YfiWu5lRI1s"
+                                        },
+                                        {
+                                            "title":  "Majhi Re --Bong Connection",
+                                            "artist":  "Deepjyoti Ganguly",
+                                            "youtubeId":  "wnoGa83znqw",
+                                            "url":  "https://music.youtube.com/watch?v=wnoGa83znqw"
+                                        },
+                                        {
+                                            "title":  "Ei Raat Tomar Amar - Romantic Bangla Song",
+                                            "artist":  "SilentSoul",
+                                            "youtubeId":  "Mlphov9MHQk",
+                                            "url":  "https://music.youtube.com/watch?v=Mlphov9MHQk"
+                                        },
+                                        {
+                                            "title":  "Aro kichu khon na hoy rohite kache by Mekhla",
+                                            "artist":  "ASIS MODAK",
+                                            "youtubeId":  "7SLvXzAir-Q",
+                                            "url":  "https://music.youtube.com/watch?v=7SLvXzAir-Q"
+                                        },
+                                        {
+                                            "title":  "Tumi Shudhu Tumi",
+                                            "artist":  "Durnibar Official",
+                                            "youtubeId":  "z1ihvaEmRMg",
+                                            "url":  "https://music.youtube.com/watch?v=z1ihvaEmRMg"
+                                        },
+                                        {
+                                            "title":  "Tomake Chai (তোমাকে চাই )",
+                                            "artist":  "SVF",
+                                            "youtubeId":  "1f18irP--O8",
+                                            "url":  "https://music.youtube.com/watch?v=1f18irP--O8"
+                                        },
+                                        {
+                                            "title":  "Sohena Jatona ( সহে না যাতনা )",
+                                            "artist":  "Music Zone",
+                                            "youtubeId":  "NLaLAiY9Tcg",
+                                            "url":  "https://music.youtube.com/watch?v=NLaLAiY9Tcg"
+                                        },
+                                        {
+                                            "title":  "Je Chhilo Aamar Swaponocharini",
+                                            "artist":  "Asha Audio",
+                                            "youtubeId":  "m4DAKgv788E",
+                                            "url":  "https://music.youtube.com/watch?v=m4DAKgv788E"
+                                        },
+                                        {
+                                            "title":  "Sokhi Bhabona Kahare Bole",
+                                            "artist":  "Bengali Music Directory | BMD",
+                                            "youtubeId":  "fn396EqCrdA",
+                                            "url":  "https://music.youtube.com/watch?v=fn396EqCrdA"
+                                        },
+                                        {
+                                            "title":  "Majhe Majhe Tabo Dyakha Pai.",
+                                            "artist":  "Iman Chakraborty Production",
+                                            "youtubeId":  "8XfyDf3XB4o",
+                                            "url":  "https://music.youtube.com/watch?v=8XfyDf3XB4o"
+                                        },
+                                        {
+                                            "title":  "Keno Dure Thako - Sagnik Sen (Ruposhi Bangla)",
+                                            "artist":  "Sagnik Sen",
+                                            "youtubeId":  "tKaM3417K4s",
+                                            "url":  "https://music.youtube.com/watch?v=tKaM3417K4s"
+                                        },
+                                        {
+                                            "title":  "Kichukhon Aaro Na",
+                                            "artist":  "Uttam Kumar Movies",
+                                            "youtubeId":  "C0p88xI2uuk",
+                                            "url":  "https://music.youtube.com/watch?v=C0p88xI2uuk"
+                                        }
+                                    ]
+                     },
+                     {
+                         "id":  "hindi",
+                         "label":  "Hindi",
+                         "subtitle":  "90s Nostalgia · Saloon \u0026 Driving Classics",
+                         "tracks":  [
+                                        {
+                                            "title":  "Tujhe Dekha To",
+                                            "artist":  "Lata Mangeshkar \u0026 Kumar Sanu",
+                                            "youtubeId":  "A-TsKDZPnJs",
+                                            "url":  "https://music.youtube.com/watch?v=A-TsKDZPnJs"
+                                        },
+                                        {
+                                            "title":  "Pehla Nasha",
+                                            "artist":  "Udit Narayan \u0026 Sadhana Sargam",
+                                            "youtubeId":  "Ed1WBWvxnSY",
+                                            "url":  "https://music.youtube.com/watch?v=Ed1WBWvxnSY"
+                                        },
+                                        {
+                                            "title":  "Chura Ke Dil Mera",
+                                            "artist":  "Kumar Sanu \u0026 Alka Yagnik",
+                                            "youtubeId":  "u79aLbPyd_0",
+                                            "url":  "https://music.youtube.com/watch?v=u79aLbPyd_0"
+                                        },
+                                        {
+                                            "title":  "Kuch Kuch Hota Hai",
+                                            "artist":  "Udit Narayan \u0026 Alka Yagnik",
+                                            "youtubeId":  "cHvGi0DlvME",
+                                            "url":  "https://music.youtube.com/watch?v=cHvGi0DlvME"
+                                        },
+                                        {
+                                            "title":  "Dil To Pagal Hai",
+                                            "artist":  "Lata Mangeshkar \u0026 Udit Narayan",
+                                            "youtubeId":  "QPXRP61ZgxA",
+                                            "url":  "https://music.youtube.com/watch?v=QPXRP61ZgxA"
+                                        },
+                                        {
+                                            "title":  "Ek Ladki Ko Dekha",
+                                            "artist":  "Kumar Sanu",
+                                            "youtubeId":  "0jsBW_0WLl0",
+                                            "url":  "https://music.youtube.com/watch?v=0jsBW_0WLl0"
+                                        },
+                                        {
+                                            "title":  "Ae Mere Humsafar",
+                                            "artist":  "Udit Narayan \u0026 Alka Yagnik",
+                                            "youtubeId":  "zl8EqQ0bs5U",
+                                            "url":  "https://music.youtube.com/watch?v=zl8EqQ0bs5U"
+                                        },
+                                        {
+                                            "title":  "Tip Tip Barsa Paani",
+                                            "artist":  "Udit Narayan \u0026 Alka Yagnik",
+                                            "youtubeId":  "xAYeFo6FBZ4",
+                                            "url":  "https://music.youtube.com/watch?v=xAYeFo6FBZ4"
+                                        },
+                                        {
+                                            "title":  "Chaiyya Chaiyya",
+                                            "artist":  "Sukhwinder Singh \u0026 Sapna Awasthi",
+                                            "youtubeId":  "rraLrkPGzRw",
+                                            "url":  "https://music.youtube.com/watch?v=rraLrkPGzRw"
+                                        },
+                                        {
+                                            "title":  "Jaadu Teri Nazar",
+                                            "artist":  "Udit Narayan",
+                                            "youtubeId":  "c6BrOADLqU0",
+                                            "url":  "https://music.youtube.com/watch?v=c6BrOADLqU0"
+                                        },
+                                        {
+                                            "title":  "Aankhon Ki Gustakhiyan",
+                                            "artist":  "Kumar Sanu \u0026 Kavita Krishnamurthy",
+                                            "youtubeId":  "2hpBJd-YcpI",
+                                            "url":  "https://music.youtube.com/watch?v=2hpBJd-YcpI"
+                                        },
+                                        {
+                                            "title":  "Humko Sirf Tumse Pyar Hai",
+                                            "artist":  "Kumar Sanu \u0026 Alka Yagnik",
+                                            "youtubeId":  "luo4r9Xbp1I",
+                                            "url":  "https://music.youtube.com/watch?v=luo4r9Xbp1I"
+                                        },
+                                        {
+                                            "title":  "Yeh Kaali Kaali Aankhen",
+                                            "artist":  "Kumar Sanu \u0026 Anu Malik",
+                                            "youtubeId":  "KC-DuX51NY0",
+                                            "url":  "https://music.youtube.com/watch?v=KC-DuX51NY0"
+                                        },
+                                        {
+                                            "title":  "Baazigar O Baazigar",
+                                            "artist":  "Kumar Sanu \u0026 Alka Yagnik",
+                                            "youtubeId":  "PUO7_Gi6ipg",
+                                            "url":  "https://music.youtube.com/watch?v=PUO7_Gi6ipg"
+                                        },
+                                        {
+                                            "title":  "Mera Dil Bhi Kitna Pagal Hai",
+                                            "artist":  "Kumar Sanu \u0026 Alka Yagnik",
+                                            "youtubeId":  "RVQsBlI35vw",
+                                            "url":  "https://music.youtube.com/watch?v=RVQsBlI35vw"
+                                        },
+                                        {
+                                            "title":  "Jeeta Tha Jiske Liye",
+                                            "artist":  "Kumar Sanu \u0026 Alka Yagnik",
+                                            "youtubeId":  "fa5Yzxdh8e4",
+                                            "url":  "https://music.youtube.com/watch?v=fa5Yzxdh8e4"
+                                        },
+                                        {
+                                            "title":  "Do Dil Mil Rahe Hain",
+                                            "artist":  "Kumar Sanu",
+                                            "youtubeId":  "5SvIuD6wJRI",
+                                            "url":  "https://music.youtube.com/watch?v=5SvIuD6wJRI"
+                                        },
+                                        {
+                                            "title":  "Aankh Hai Bhari Bhari",
+                                            "artist":  "Kumar Sanu",
+                                            "youtubeId":  "lj4848922tk",
+                                            "url":  "https://music.youtube.com/watch?v=lj4848922tk"
+                                        },
+                                        {
+                                            "title":  "O O Jaane Jaana",
+                                            "artist":  "Kamaal Khan",
+                                            "youtubeId":  "x_elT6zkqN0",
+                                            "url":  "https://music.youtube.com/watch?v=x_elT6zkqN0"
+                                        },
+                                        {
+                                            "title":  "Hum Dil De Chuke Sanam",
+                                            "artist":  "Kavita Krishnamurthy \u0026 Mohammed Salamat",
+                                            "youtubeId":  "XMAvJJ7HQfc",
+                                            "url":  "https://music.youtube.com/watch?v=XMAvJJ7HQfc"
+                                        },
+                                        {
+                                            "title":  "Ilahi",
+                                            "artist":  "Arijit Singh",
+                                            "youtubeId":  "fdubeMFwuGs",
+                                            "url":  "https://music.youtube.com/watch?v=fdubeMFwuGs"
+                                        },
+                                        {
+                                            "title":  "Tum Dil Ki Dhadkan Mein",
+                                            "artist":  "Abhijeet \u0026 Alka Yagnik",
+                                            "youtubeId":  "DkW47igiJtw",
+                                            "url":  "https://music.youtube.com/watch?v=DkW47igiJtw"
+                                        },
+                                        {
+                                            "title":  "Dil Se Re",
+                                            "artist":  "A.R. Rahman",
+                                            "youtubeId":  "U3hZW62-KGA",
+                                            "url":  "https://music.youtube.com/watch?v=U3hZW62-KGA"
+                                        },
+                                        {
+                                            "title":  "Zindagi Ek Safar Hai Suhana",
+                                            "artist":  "Kishore Kumar",
+                                            "youtubeId":  "GjPGVVebVUc",
+                                            "url":  "https://music.youtube.com/watch?v=GjPGVVebVUc"
+                                        }
+                                    ]
+                     },
+                     {
+                         "id":  "english",
+                         "label":  "English",
+                         "subtitle":  "English Favorites",
+                         "tracks":  [
+                                        {
+                                            "title":  "Lonely",
+                                            "artist":  "Akon",
+                                            "youtubeId":  "VT_2Sdhs0SU",
+                                            "url":  "https://music.youtube.com/watch?v=VT_2Sdhs0SU",
+                                            "duration":  "3:55"
+                                        },
+                                        {
+                                            "title":  "Heat Waves",
+                                            "artist":  "Glass Animals",
+                                            "youtubeId":  "XDjB9E3YtUE",
+                                            "url":  "https://music.youtube.com/watch?v=XDjB9E3YtUE",
+                                            "duration":  "4:00"
+                                        },
+                                        {
+                                            "title":  "Hall of Fame",
+                                            "artist":  "The Script ft. will.i.am",
+                                            "youtubeId":  "FFnaM5fPnGs",
+                                            "url":  "https://music.youtube.com/watch?v=FFnaM5fPnGs",
+                                            "duration":  "3:23"
+                                        }
+                                    ]
+                     }
+                 ]
+}

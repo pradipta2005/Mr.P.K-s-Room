@@ -1,16 +1,24 @@
 // Notepad: a plain text window. Ships with Welcome.txt (a short guide for recruiters).
 import { h, setupRoot, menubar, statusbar, msgbox, downloadBlob } from './projects.kit.js';
 
-const WELCOME = (name = 'Kshitiz Mittal', nick = 'Kayzee') => `Welcome to ${nick} XP
-${'='.repeat(`Welcome to ${nick} XP`.length)}
+const TIME_GREET = () => {
+  const hr = new Date().getHours();
+  if (hr < 5 || hr >= 22) return 'Welcome to the Late-Night Desk';
+  if (hr < 12) return 'Good morning';
+  if (hr < 17) return 'Good afternoon';
+  return 'Good evening';
+};
+const WELCOME = (name = 'Pradipta Khan', nick = 'PK') => `${TIME_GREET()} — ${nick} XP
+${'='.repeat(`${TIME_GREET()} — ${nick} XP`.length)}
 
-Hi, I'm ${name} ("${nick}"), a PR, content and brand storytelling graduate based in Dundalk, Ireland.
+Hi, I'm ${name}, a Data Science & Engineering student based in Howrah, West Bengal, India.
+Motto: Be Happy & Kind.
 
-If you're here to hire, double-click any of these on the desktop:
+If you're here to explore, double-click any of these on the desktop:
 
   My Resume     my full CV, ready to print or save
-  My Projects   campaign, event and brand work
-  Contact Me    send me a message, I'll reply by email
+  My Projects   Data, AI and Cloud Engineering work
+  Contact Me    send me a message
 
 Tip: the Start menu has games. Mines is good for a coffee break.
 
@@ -68,7 +76,7 @@ export default {
         { label: '&Status Bar', checked: () => !status.hidden, action: () => { status.hidden = !status.hidden; } },
       ] },
       { label: '&Help', items: [
-        { label: '&About Notepad', action: () => msgbox(root, { title: 'About Notepad', icon: 'info32', text: 'Notepad, version 1.0\n\nPart of Kayzee XP. Plain text, no fuss.' }) },
+        { label: '&About Notepad', action: () => msgbox(root, { title: 'About Notepad', icon: 'info32', text: 'Notepad, version 1.0\n\nPart of PK XP. Plain text, no fuss.' }) },
       ] },
     ], { logo: false });
 

@@ -1,4 +1,4 @@
-// Mail ("Contact Me"): compose a message to Kshitiz. POSTs /api/contact; falls back to a prefilled mailto.
+// Mail ("Contact Me"): compose a message to Pradipta. POSTs /api/contact; falls back to a prefilled mailto.
 import { h, setupRoot, menubar, toolbar, statusbar, msgbox, balloon } from './projects.kit.js';
 
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
@@ -20,7 +20,7 @@ export default {
 
     const field = (id, label, input) => h('div', { class: 'ct-row' }, h('label', { class: 'ct-label', for: id, text: label }), input);
     const to = h('div', { class: 'ct-to xp-input', id: 'ct-to', role: 'textbox', 'aria-readonly': 'true', 'aria-label': 'To' },
-      h('span', { class: 'ct-chip', text: 'Kshitiz Mittal' }));
+      h('span', { class: 'ct-chip', text: 'Pradipta Khan' }));
     const from = h('input', { class: 'xp-input', id: 'ct-from', type: 'email', name: 'from', placeholder: 'Your email address', autocomplete: 'email', inputmode: 'email', spellcheck: 'false', maxlength: '254' });
     const subject = h('input', { class: 'xp-input', id: 'ct-subject', type: 'text', name: 'subject', placeholder: 'Subject of your message', maxlength: '150' });
     const message = h('textarea', { class: 'xp-textarea ct-msg', id: 'ct-message', name: 'message', placeholder: 'Write your message here', maxlength: String(MAX), 'aria-label': 'Message' });
@@ -52,7 +52,7 @@ export default {
         { label: 'Send by &Email App Instead', action: () => openMailto(buildMailto()) },
       ] },
       { label: '&Help', items: [
-        { label: '&About Mail', action: () => msgbox(root, { title: 'About Mail', icon: 'info32', text: 'Mail, version 1.0\n\nMessages go straight to Kshitiz\'s inbox.\nHe usually replies within a day or two.' }) },
+        { label: '&About Mail', action: () => msgbox(root, { title: 'About Mail', icon: 'info32', text: 'Mail, version 1.0\n\nMessages go straight to Pradipta\'s inbox.\nBe Happy & Kind.' }) },
       ] },
     ]);
     const tools = toolbar([
@@ -121,8 +121,8 @@ export default {
       ctx.sound && ctx.sound('error');
     }
     function buildMailto() {
-      const email = settings.contactEmail || '';
-      const subj = subject.value.trim() || 'Hello from your portfolio';
+      const email = settings.contactEmail || 'pradiptakhan005@gmail.com';
+      const subj = subject.value.trim() || 'Hello from PK XP';
       const body = message.value.trim() + (from.value.trim() ? `\n\n(from ${from.value.trim()})` : '');
       return `mailto:${email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
     }
@@ -135,7 +135,7 @@ export default {
     async function send() {
       if (sending) return;
       const f = from.value.trim(); const m = message.value.trim();
-      if (!EMAIL_RE.test(f)) return invalid(from, 'Check your email address', 'Type the address Kshitiz should reply to, like name@company.ie.');
+      if (!EMAIL_RE.test(f)) return invalid(from, 'Check your email address', 'Type the address Pradipta should reply to, like name@company.com.');
       if (m.length < 2) return invalid(message, 'Your message is empty', 'Write a line or two, then press Send Message.');
       if (!subject.value.trim()) {
         const r = await msgbox(root, { title: 'Mail', icon: 'question32', text: 'This message has no subject.\nSend it anyway?', buttons: ['Send', 'Cancel'], defaultIndex: 0 });
@@ -162,7 +162,7 @@ export default {
       if (res && res.ok) {
         status.set(0, 'Message sent');
         ctx.sound && ctx.sound('ding');
-        await msgbox(root, { title: 'Message sent', icon: 'info32', text: `Thanks! Your message is on its way to Kshitiz.\nHe'll reply to ${f}.` });
+        await msgbox(root, { title: 'Message sent', icon: 'info32', text: `Thanks! Your message is on its way to Pradipta.\nHe'll reply to ${f}.` });
         subject.value = ''; message.value = ''; count();
         return;
       }
@@ -182,16 +182,22 @@ export default {
           .then((i) => { if (i === 0) openMailto(buildMailto()); });
         return;
       }
-      // network failure / no backend: hand over to the visitor's email app
+      // network failure / static server (no backend): clean one-click mailto handoff
       openMailto(buildMailto());
-      msgbox(root, { title: 'Mail', icon: 'info32', text: 'Couldn\'t reach the mail server, so your email app should open with the message ready.\nJust press Send there.' });
+      msgbox(root, {
+        title: 'Mail',
+        icon: 'info32',
+        text: 'Running in offline preview — your email app can send this directly to pradiptakhan005@gmail.com with your subject and message pre-filled.',
+        buttons: ['Open Email App', 'OK'],
+        defaultIndex: 0,
+      }).then((i) => { if (i === 0) openMailto(buildMailto()); });
     }
 
     let alive = true;
     ctx.site.then((site) => {
       if (!alive) return;
       settings = (site && site.settings) || {};
-      const name = settings.displayName || 'Kshitiz Mittal';
+      const name = settings.displayName || 'Pradipta Khan';
       to.firstChild.textContent = name;
       tools.btns.linkedin.hidden = !settings.linkedin;
     }).catch(() => {});

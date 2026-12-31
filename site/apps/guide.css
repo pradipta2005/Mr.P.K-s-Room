@@ -1,0 +1,169 @@
+/* PK XP — Command Guide (Windows XP Help and Support Center style) */
+.app-guide {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ece9d8;
+  color: #1a1a1a;
+  font: 12px/1.4 Tahoma, Verdana, sans-serif;
+  overflow: hidden;
+}
+
+.gd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #4b87f5 0%, #245edc 58%, #1a4bb8 100%);
+  color: #fff;
+  border-bottom: 2px solid #e6a82b;
+  flex: none;
+}
+
+.gd-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff 0%, #d8e8ff 52%, #7bb0f8 100%);
+  color: #1443a8;
+  border: 1px solid #0e3a8a;
+  display: grid;
+  place-items: center;
+  font: bold 17px/1 "Trebuchet MS", Tahoma, sans-serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+  flex: none;
+}
+
+.gd-title {
+  font: bold 15px/1.15 "Trebuchet MS", Tahoma, sans-serif;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+}
+
+.gd-sub {
+  font-size: 11px;
+  opacity: .9;
+}
+
+.gd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 8px 12px 0;
+  background: #dfdccb;
+  border-bottom: 1px solid #9e9b8e;
+  flex: none;
+}
+
+.gd-tab {
+  appearance: none;
+  cursor: pointer;
+  padding: 6px 11px 5px;
+  font: bold 11.5px Tahoma, Verdana, sans-serif;
+  color: #2f2f2f;
+  background: linear-gradient(180deg, #f8f6ee 0%, #e1decf 100%);
+  border: 1px solid #9e9b8e;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  top: 1px;
+}
+
+.gd-tab:hover {
+  background: linear-gradient(180deg, #fff 0%, #edeadd 100%);
+  color: #1344a8;
+}
+
+.gd-tab.active {
+  background: #fcfbf6;
+  color: #0b3a96;
+  border-top: 2px solid #e6a82b;
+  padding-top: 5px;
+  z-index: 2;
+}
+
+.gd-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  padding: 12px;
+  background: #fcfbf6;
+}
+
+.gd-intro {
+  margin: 0 0 10px;
+  color: #4a4a4a;
+  font-size: 11.5px;
+}
+
+.gd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gd-row {
+  display: grid;
+  grid-template-columns: minmax(126px, auto) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #d4d0c0;
+  border-left: 3px solid #245edc;
+  border-radius: 3px;
+}
+
+.gd-row:hover {
+  background: #f2f6ff;
+  border-color: #99b8ef;
+  border-left-color: #1443a8;
+}
+
+.gd-cmd {
+  display: inline-block;
+  padding: 2px 6px;
+  background: #f0eee3;
+  border: 1px solid #c9c5b4;
+  border-radius: 2px;
+  font: bold 11.5px/1.35 Consolas, "Courier New", monospace;
+  color: #0b3588;
+  white-space: nowrap;
+}
+
+.gd-desc {
+  font-size: 11.5px;
+  color: #333;
+  min-width: 0;
+}
+
+.gd-try {
+  padding: 3px 10px;
+  font: bold 11px Tahoma, Verdana, sans-serif;
+  white-space: nowrap;
+}
+
+.gd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #ece9d8;
+  border-top: 1px solid #c9c5b4;
+  font-size: 11px;
+  color: #555;
+  flex: none;
+}
+
+@media (max-width: 520px) {
+  .gd-row {
+    grid-template-columns: 1fr auto;
+  }
+  .gd-desc {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

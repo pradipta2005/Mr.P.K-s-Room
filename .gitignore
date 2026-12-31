@@ -4,6 +4,10 @@ ADMIN-PASSWORD.txt
 .vercel/
 node_modules/
 .DS_Store
+Thumbs.db
+*.tmp
+*.log
+*.bak
 site/dev/.data/
 
 # copies and scratch

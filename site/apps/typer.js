@@ -1,74 +1,52 @@
-// Headline Rush: an original falling-words typing game set on a newsroom wire, in the Voxel Luna style.
-// Slips of copy come down the wire towards the print deadline; type a slip to file it before it lands.
-// All art (paper slips, teletype rail, printing press, pixel lettering) is drawn procedurally here.
+// Data Rush: an original falling-words typing game set on a data pipeline wire, in the Voxel Luna style.
+// Slips of SQL/Python/Cloud terms come down the wire; type each slip before it lands.
+// All art (paper slips, teletype rail, terminal press, pixel lettering) is drawn procedurally here.
 
 const LS_BEST = 'kayzee-typer-best';
 const LS_PREF = 'kayzee-typer-pref';
 const MAX_MISS = 3, PER_LEVEL = 10, SPRINT_S = 60, COFFEE_S = 8;
 const FONT = 'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace';
 
-// ------------------------------------------------------------------ word list (original; a-z, space and hyphen only)
+// ------------------------------------------------------------------ word list (Data, AI, SQL, Python, Cloud)
 const list = (s) => s.trim().split(/\s+/);
 const phrases = (s) => s.split('|').map((x) => x.trim()).filter(Boolean);
 const WORDS = {
   // A: 3-4 letters
-  A: list(`ink tip tag cut mic cue pan web ads air log dub mix copy desk edit news wire post blog feed lede lead beat
-    slug deck memo spin buzz hook clip shot take reel tilt crop font kern logo link live poll scan sync tone type
-    word page fold plug spot tape team demo data fact file film info item line list mail note plan push rank show
-    sign site snap stat stet text tour vlog zine hype grid hero icon idea fade host quiz gala`),
+  A: list(`sql aws cte dag etl llm rag api csv json git cli orm row col key idx map set def pip npm run log git
+    data code node port host ping byte diff join null cast drop view load push pull sync test mock lint hash
+    blob tier lake gold s3 ec2 iam dax kpi eda roc auc pca mae mse svm rnn cnn`),
   // B: 5-6 letters
-  B: list(`pitch brief draft quote story media press angle proof print photo video audio radio cover layout byline
-    banner teaser script sketch source survey stream studio social slogan signal series review report reader rating
-    public pundit promo panel output notice motion mockup margin launch kicker insert inbox header footer format
-    follow filter figure events emcee editor digest design credit column client clicks camera brand blurb awards
-    anchor agenda alert album asset audit board cable chart crisis trend topic title theme style stunt stats spike
-    slide share scene recap reach query pixel pivot niche lobby intro outro index image guest frame focus forum
-    flyer flash event essay emoji email debut daily comms cameo`),
+  B: list(`python duckdb pandas numpy plotly docker lambda athena glue schema bronze silver query table index
+    window rollup filter group merge split pivot melt stack apply train score model error epoch batch layer
+    dense token prompt vector cosine sparse embed chunk cache queue retry async fetch route build serve
+    mysql cloud flask torch keras scipy excel power chart`),
   // C: 7-8 letters
-  C: list(`caption profile rewrite leaflet embargo keynote podcast preview publish release reporter roundup sidebar
-    snippet sponsor summary tagline teletype timeline trailer webinar writers workshop headline deadline campaign
-    briefing bulletin calendar channels coverage creative database dispatch document editing edition exposure
-    feedback features footage graphics hashtag handout insight journal listener magazine mailing masthead message
-    metrics mention montage network newsroom opinion outreach overlay pamphlet playbook platform playlist position
-    premiere producer proposal readers referral register research response retainer schedule speaker strategy
-    subtitle takeaway template typeface viewers visuals wording analyst archive article audience backdrop branding
-    brochure cutaway`),
+  C: list(`postgres redshift parquet medallion pipeline gradient sklearn fastapi uvicorn supabase alembic
+    airflow prefect dbtspark pyspark notebook dataframe capstone regress decision boosting bagging dropout
+    softmax sigmoid webhook endpoint payload storage glacier bucket trigger runtime scaling metrics latency
+    insight dashboard feature encoder decoder cluster`),
   // D: 9-10 letters
-  D: list(`voiceover broadcast sentiment shortlist thumbnail newsletter storyboard engagement copywriter publicist
-    journalist influencer interview livestream messaging moderator narrative newsworthy objectives paragraph
-    photoshoot readership reputation scheduling screenplay signature soundbite statement subscriber syndicate
-    transcript viewership watermark wordsmith analytics algorithm announcer awareness backstory benchmark biography
-    brainstorm commentary conference consultant copyright columnist correction editorial freelancer guidelines
-    highlights letterhead marketing microphone newsstand narration promotion quotation retraction typesetter
-    typography publicity followers typewriter`),
+  D: list(`embedding warehouse analytics streaming serialize normalize aggregate partition dimension snowflake
+    databricks transformer tokenizer attention inference finetuning evaluation validation benchmark
+    matplotlib seaborn xgboost lightgbm catboost sqlalchemy pydantic middleware container kubernete
+    serverless monitoring telemetry`),
   // E: 11 letters and up
-  E: list(`boilerplate stakeholder proofreader spokesperson infographic impressions partnership positioning
-    storytelling testimonial circulation demographic ghostwriter publication punctuation advertising attribution
-    communications correspondent photojournalist sponsorship announcement presentation distribution proofreading
-    broadcaster copywriting endorsement illustrator newsgathering subscription documentary commentator
-    transcription`),
+  E: list(`microservices orchestration observability vectorization preprocessing hyperparameter regularization
+    classification factorization concatenation deduplication optimization visualization storytelling
+    multilingual architecture`),
   // H: hyphenated terms (the hyphen is optional when typing)
-  H: list(`b-roll op-ed fact-check follow-up on-air lead-in sign-off run-through tie-in q-and-a in-house long-form
-    short-form real-time must-read co-host pre-roll mid-roll cut-off stand-up wrap-up roll-out kick-off drop-cap
-    call-to-action off-the-record e-newsletter`),
+  H: list(`star-schema train-test cross-val zero-shot few-shot fine-tune cold-start real-time batch-job
+    end-to-end no-code data-lake auto-ml web-hook api-key`),
   // P: two-word phrases
-  P: phrases(`press release|media kit|press kit|news desk|back page|key message|talking points|photo call|press pass|
-    style guide|house style|copy desk|news cycle|lead story|cover story|pull quote|air time|prime time|case study|
-    focus group|target audience|brand voice|content plan|social post|media list|press office|news hook|story angle|
-    open rate|launch day|picture desk|night editor|city desk|live blog|push alert|news alert|voice memo|rough cut|
-    final cut|jump cut|title card|lower third|green room|cold open|white paper|fact sheet|one pager|pitch deck|
-    mood board|brand guide|earned media|paid media|owned media|crisis plan|holding line|key visual|call sheet|
-    shot list|show notes|guest list|press call|media day|photo credit|word count|first draft|final draft|copy edit|
-    line edit|print run|late edition|early edition|wire copy|press room|going live|on record|no comment|soft launch|
-    hard news|feature story|human interest|media training|press briefing|photo caption|content calendar|
-    editorial calendar|thought leadership|public relations|media relations|internal comms|town hall|annual report|
-    brand story|key takeaway|speaking notes|event recap|opening line|closing line|sound check|mic check|video edit|
-    page proof|galley proof|spell check|style sheet`),
+  P: phrases(`sql query|data lake|medallion layer|star schema|window function|cte join|group by|order by|
+    left join|inner join|data frame|pd merge|drop null|train split|grid search|loss curve|auc score|
+    confusion matrix|feature store|vector db|rag pipeline|prompt chain|llm agent|aws lambda|aws glue|
+    aws athena|s3 bucket|iam policy|fast api|next app|docker build|power bi|dax measure|kpi card`),
 };
 WORDS.h = WORDS.H.filter((w) => w.length <= 8);  // short hyphenated
 WORDS.p = WORDS.P.filter((w) => w.length <= 10); // short phrases
-const BREAKING = ['breaking', 'exclusive', 'scoop', 'newsflash', 'stop press', 'just in', 'front page', 'extra extra', 'developing', 'hot off press'];
-const COFFEE = ['coffee', 'espresso', 'flat white', 'tea break', 'cortado', 'latte', 'mocha', 'refill', 'biscuits', 'oat milk'];
+const BREAKING = ['prod alert', 'hotfix', 'oom crash', 'null join', 'schema drift', 'rate limit', 'cache miss', 'timeout', 'deploy now', 'pipeline red'];
+const COFFEE = ['chai', 'espresso', 'masala tea', 'chai break', 'cold brew', 'latte', 'mocha', 'refill', 'biscuits', 'water break'];
 // which length groups each level draws from (one letter = one pick weight)
 const LEVEL_TIERS = ['A', 'AAB', 'AB', 'BBC', 'BCh', 'BCCp', 'CCDp', 'CDPH', 'CDDEP', 'DDEPPH'];
 const SPRINT_TIERS = 'AABBBC';
@@ -704,7 +682,7 @@ export default {
           <li><b>60-second sprint</b> (Game menu): file as many slips as you can in a minute, then get your words per minute and accuracy.</li>
           <li><b>Esc</b> pauses when no slip is locked, <b>F2</b> starts a new edition.${mobile ? ' On a phone, tap the wire to bring the keyboard back.' : ''}</li>
         </ul>`);
-      else if (a === 'about') info('About Headline Rush', `<p><b>Headline Rush</b> for Kayzee XP.</p><p>A newsroom typing game. The art, the word list and the code are all original.</p>`);
+      else if (a === 'about') info('About Headline Rush', `<p><b>Headline Rush</b> for PK XP.</p><p>A newsroom typing game. The art, the word list and the code are all original.</p>`);
     }
 
     // ---------------------------------------------------------------- menus

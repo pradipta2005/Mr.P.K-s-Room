@@ -5,50 +5,76 @@ const BMP_NOISE = 'BM6\u00a0\u00a0\u00a0\u00a06\u00a0\u00a0(\u00a0\u00a0\u00a0\u
 
 export const FILES = [
   {
-    name: 'cv_final_FINAL_v7.doc', icon: 'doc', type: 'Document', size: '48 KB', from: 'C:\\My Documents', deleted: '14/09/2026 23:58',
-    text: `cv_final_FINAL_v7.doc
-=====================
+    name: 'query_final_FINAL_v9.sql', icon: 'txt', type: 'SQL Script', size: '48 KB', from: 'C:\\My Documents\\Warehouse', deleted: '14/09/2026 23:58',
+    text: `query_final_FINAL_v9.sql
+========================
 
 Version history (abridged)
 
-v1  Wrote a CV.
-v2  Moved my name two pixels to the left.
-v3  Replaced "hard-working" with "results-driven".
-v4  Replaced "results-driven" with "hard-working".
-v5  Exported it as cv_final.pdf
-v6  Found a typo in "attention to detial".
-v7  Final. Actually final. Final final.
+v1  SELECT * FROM raw_orders;
+v2  Added a JOIN. Row count doubled. Pretended not to see it.
+v3  Added DISTINCT. Row count halved. Felt suspiciously smart.
+v4  Fixed the NULL join key at 1:42 AM.
+v5  Wrapped everything in 6 nested CTEs and forgot why.
+v6  Renamed "temp_final" to "temp_final_2".
+v9  Final. Actually final. Final final.
 
-This one never got sent.
-The properly final version lives in My Resume on the desktop.
+Status: moved to Recycle Bin.
+The clean Medallion schema lives in My Projects on the desktop.
 `,
   },
   {
-    name: 'my first logo (2013).bmp', icon: 'bmp', type: 'Bitmap Image', size: '1.2 MB', from: 'C:\\My Pictures', deleted: '02/03/2025 10:12',
-    text: `${BMP_NOISE}${BMP_NOISE}
+    name: 'pandas_merge_oops.csv', icon: 'txt', type: 'CSV File', size: '12.4 MB', from: 'C:\\My Documents\\Notebooks', deleted: '02/03/2026 02:14',
+    text: `order_id,customer_id,amount,note
+1001,42,499.00,looks fine
+1001,42,499.00,wait why is it twice
+1001,42,499.00,oh no many-to-many
+1001,42,499.00,forgot drop_duplicates()
+1001,42,499.00,RAM fan sounds like a jet engine
 
-[Notepad can't show pictures, which is probably for the best.]
-
-For the record: this was the very first LéFotugrapher logo, 2013.
-It had a lens flare, a drop shadow, a bevel, an outer glow
-and three different fonts. Possibly four.
-
-Taste has improved since. The lens flare is at peace now.
+[Lesson learned: always check df.shape before and after pd.merge().]
 `,
   },
   {
-    name: 'excuses_for_late_assignment.txt', icon: 'txt', type: 'Text Document', size: '1 KB', from: 'C:\\My Documents\\College', deleted: '28/04/2025 08:41',
-    text: `Excuses for a late assignment (draft)
--------------------------------------
+    name: 'model_99_pct_overfit.pkl', icon: 'doc', type: 'Model Pickle', size: '84.2 MB', from: 'C:\\My Documents\\ML', deleted: '19/04/2026 03:07',
+    text: `model_99_pct_overfit.pkl
+========================
 
-1. The drone needed charging.
-2. The drone needed charging again.
-3. I was colour grading the footage and lost track of time.
-4. My laptop picked tonight to install updates.
-5. I was busy writing a press release about the assignment.
+Train R2 : 0.998
+Test R2  : 0.412
 
-Status: deleted, never used.
-Turns out it's quicker to just hand the thing in.
+Notes from 3 AM:
+- Yes, the target column accidentally leaked into X_train.
+- Yes, I celebrated for a full five minutes before noticing.
+- No, we do not speak of this pickle file.
+
+Always split train/test before scaling and feature engineering.
+`,
+  },
+  {
+    name: 'chai_budget_2026.txt', icon: 'txt', type: 'Text Document', size: '2 KB', from: 'C:\\My Documents\\Howrah', deleted: '28/05/2026 00:18',
+    text: `Chai Budget 2026 (draft)
+------------------------
+
+Morning cup  : essential
+Midday cup   : debugging fuel
+Evening cup  : Howrah breeze
+2 AM cup     : "just one more commit"
+
+Conclusion:
+Infinite ROI. Be Happy & Kind.
+`,
+  },
+  {
+    name: 'sleep_schedule.exe', icon: 'txt', type: 'Application', size: '1 KB', from: 'C:\\Program Files\\Life', deleted: '29/05/2026 02:51',
+    text: `sleep_schedule.exe has stopped responding.
+
+Would you like to:
+  [ ] Wait for the program to respond
+  [x] Fix one tiny CSS bug first
+  [x] Re-run the ETL pipeline just in case
+
+Reminder: close the laptop before sunrise.
 `,
   },
 ];

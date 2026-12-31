@@ -39,7 +39,7 @@ export function createWM(stage) {
   // ------------------------------------------------------------------ app loading
   function loadCSS(id) {
     return new Promise((res) => {
-      const href = new URL(`./apps/${id}.css`, import.meta.url).href;
+      const href = new URL(`./apps/${id}.css?v=26`, import.meta.url).href;
       if (document.querySelector(`link[data-app="${id}"]`)) return res();
       const l = document.createElement('link');
       l.rel = 'stylesheet'; l.href = href; l.dataset.app = id;
@@ -54,7 +54,7 @@ export function createWM(stage) {
     if (internal.has(id)) return Promise.resolve(internal.get(id));
     if (!ID_RE.test(id)) return Promise.reject(new Error(`"${id}" is not a valid program name.`));
     if (!loaded.has(id)) {
-      const p = import(new URL(`./apps/${id}.js`, import.meta.url).href).then(async (mod) => {
+      const p = import(new URL(`./apps/${id}.js?v=26`, import.meta.url).href).then(async (mod) => {
         const def = mod && mod.default;
         if (!def || typeof def.mount !== 'function') throw new Error(`apps/${id}.js does not export a program.`);
         if (def.css !== false) await loadCSS(id);
@@ -215,7 +215,7 @@ export function createWM(stage) {
       }
     }
     crash(e) {
-      console.warn(`[kayzee-xp] ${this.id} crashed:`, e);
+      console.warn(`[pk-xp] ${this.id} crashed:`, e);
       const title = this.def.title || this.id;
       this.close(true);
       showError(`${title} has encountered a problem and needs to close.`, String((e && e.message) || e || ''));
@@ -493,7 +493,10 @@ export function createWM(stage) {
 
   // ------------------------------------------------------------------ stacking / focus
   function restack() {
-    wins.forEach((w) => { if (!w.anim && !w.closing) w.applyPose(w.restPose()); });
+    wins.forEach((w, i) => {
+      w.el.style.zIndex = String(100 + i);
+      if (!w.anim && !w.closing) w.applyPose(w.restPose());
+    });
     stage.markCss(); stage.markFx(); stage.markShadow();
   }
   function focus(win) {
@@ -555,8 +558,8 @@ export function createWM(stage) {
     try { def = await loadApp(id); }
     catch (e) {
       endBusy(0);
-      console.warn(`[kayzee-xp] could not load ${id}:`, e);
-      showError(`Kayzee XP cannot find '${id}'. Make sure you typed the name correctly, and then try again.`, `apps/${id}.js could not be loaded.`);
+      console.warn(`[pk-xp] could not load ${id}:`, e);
+      showError(`PK XP cannot find '${id}'. Make sure you typed the name correctly, and then try again.`, `apps/${id}.js could not be loaded.`);
       return null;
     }
     if (def.single !== false) {

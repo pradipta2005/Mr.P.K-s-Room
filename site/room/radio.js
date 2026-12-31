@@ -1,127 +1,439 @@
-// The boombox on the shelf. It plays the 30-second previews of the playlist that is on the computer (Spotify serves
-// them as plain MP3s), pushed through a small "old radio" chain: narrow band, a little grit, tape wobble, hiss and
-// crackle. All of it comes out of the LEFT speaker only, because that is where the radio sits in the room.
-const AC = window.AudioContext || window.webkitAudioContext;
-// a few milliseconds of silence: played inside the click so Safari lets the same element play real tracks afterwards
-const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
-const HISS = 0.03;
+// Independent 3-station nostalgic FM boombox tuner for the 3D room.
+// Features:
+//  - Single persistent hidden 1x1 YouTube IFrame API (YT.Player) instance
+//  - Instant track switching via player.loadVideoById(id)
+//  - Instant auto-skip on errors (2, 5, 100, 101, 150) with full-loop guard
+//  - 4.5s stall watchdog so UNSTARTED / BUFFERING tracks never leave silence
+// Completely separate from My Music inside the PC.
+
+let ytApiP = null;
+function loadYTApi() {
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+  if (ytApiP) return ytApiP;
+  ytApiP = new Promise((resolve) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prev === 'function') prev();
+      resolve(window.YT);
+    };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    document.head.appendChild(s);
+  });
+  return ytApiP;
+}
 
 export function createRadio({ say }) {
-  let ctx = null, el = null, n = null, tracks = null, loading = null, order = [], at = 0, on = false, fails = 0, level = 1, token = 0;
+  let data = null;
+  let loadP = null;
+  let on = false;
+  let playing = false;
+  let muted = false;
+  let stationId = 'bengali';
+  let trackIdx = 0;
+  let consecFails = 0;
 
-  function build() {
-    ctx = new AC();
-    el = new Audio(); el.crossOrigin = 'anonymous'; el.preload = 'auto';
-    const src = ctx.createMediaElementSource(el);
-    // a small speaker: no bass, no air, a boxy bump in the middle
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380; hp.Q.value = 0.8;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3100; lp.Q.value = 0.9;
-    const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1500; mid.Q.value = 1.1; mid.gain.value = 7;
-    // an amplifier pushed slightly too hard
-    const drive = ctx.createWaveShaper(); const curve = new Float32Array(1024);
-    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(2.4 * x) / Math.tanh(2.4); }
-    drive.curve = curve; drive.oversample = '2x';
-    // tape wobble: a short delay whose length drifts slowly (wow) and shivers quickly (flutter)
-    const wob = ctx.createDelay(0.05); wob.delayTime.value = 0.012;
-    const lfo = (hz, depth) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.value = depth; o.connect(g).connect(wob.delayTime); o.start(); };
-    lfo(0.43, 0.0016); lfo(6.1, 0.00022);
-    const music = ctx.createGain(); music.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 5; comp.attack.value = 0.01; comp.release.value = 0.2;
-    src.connect(hp).connect(lp).connect(mid).connect(drive).connect(wob).connect(music).connect(comp);
-    // hiss and crackle: one looping strip of noise with pops scratched into it
-    const len = ctx.sampleRate * 3, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
-    for (let k = 0; k < 60; k++) {
-      const p = (Math.random() * (len - 400)) | 0, a = 0.5 + Math.random() * 0.5, w = 6 + ((Math.random() * 50) | 0);
-      for (let i = 0; i < w; i++) d[p + i] += (Math.random() * 2 - 1) * a * (1 - i / w) * 3;
-    }
-    const noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
-    const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 2400; band.Q.value = 0.6;
-    const hiss = ctx.createGain(); hiss.gain.value = 0;
-    noise.connect(band).connect(hiss).connect(comp); noise.start();
-    const master = ctx.createGain(); master.gain.value = 0.9 * level;
-    // everything is folded to one channel and wired to the left output only
-    const left = ctx.createChannelMerger(2);
-    comp.connect(master); master.connect(left, 0, 0); left.connect(ctx.destination);
-    n = { music, hiss, band, master };
-    const real = () => !!el.src && !el.src.startsWith('data:');      // the silent unlock clip is not a station
-    el.addEventListener('ended', () => { if (on && real()) next(); });
-    el.addEventListener('error', () => {
-      if (!on || !real()) return;
-      if (++fails < 5) next(); else { say('The radio lost the signal.'); stop(); }
-    });
-  }
+  let player = null;
+  let playerReady = false;
+  let pendingId = null;
+  let stallTimer = 0;
+  let duckLevel = 1;
+  let audioEl = null;
+  let usingLocal = false;
+
+  let bar = null;
+  let stationBtns = {};
+  let playBtn = null;
+  let muteBtn = null;
+  let nowTitle = null;
+  let nowMeta = null;
 
   function load() {
-    if (tracks) return Promise.resolve(tracks);
-    loading = loading || fetch('/api/spotify?previews=1').then((r) => (r.ok ? r.json() : null))
-      .then((j) => ((j && j.tracks) || []).filter((t) => t && typeof t.preview === 'string' && /^https:\/\//.test(t.preview)))
-      .catch(() => []);
-    return loading.then((list) => {
-      if (!list.length) { loading = null; return list; }      // nothing this time: ask again on the next click
-      tracks = list;
-      order = tracks.map((_, i) => i);
-      for (let i = order.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; }
-      return tracks;
+    if (data) return Promise.resolve(data);
+    loadP = loadP || fetch(`/data/radio-stations.json?v=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j && Array.isArray(j.stations) && j.stations.length) {
+          data = j;
+          if (!j.stations.some((s) => s.id === stationId)) stationId = j.stations[0].id;
+        }
+        return data;
+      })
+      .catch(() => null);
+    return loadP;
+  }
+
+  function currentStation() {
+    if (!data || !data.stations) return null;
+    return data.stations.find((s) => s.id === stationId) || data.stations[0] || null;
+  }
+
+  function clearStall() {
+    if (stallTimer) { clearTimeout(stallTimer); stallTimer = 0; }
+  }
+
+  function armStall() {
+    clearStall();
+    stallTimer = setTimeout(() => {
+      if (!on || !playing) return;
+      const st = currentStation();
+      if (!st || !st.tracks.length) return;
+      if (navigator.onLine === false) {
+        if (say) say('Radio offline — check your internet connection.');
+        stop();
+        return;
+      }
+      // Recoverable buffering timeout: gently advance without triggering a dead-end "lost the signal" state
+      if (say) say('Slow buffer — skipping to next track…');
+      step(1, true);
+    }, 6500);
+  }
+
+  function ensureAudioEl() {
+    if (audioEl) return audioEl;
+    audioEl = document.createElement('audio');
+    audioEl.preload = 'auto';
+    audioEl.volume = duckLevel;
+    audioEl.muted = muted;
+    audioEl.addEventListener('playing', () => {
+      if (!on || !usingLocal) return;
+      clearStall(); consecFails = 0; playing = true; syncUI();
     });
+    audioEl.addEventListener('pause', () => {
+      if (!on || !usingLocal) return;
+      clearStall(); playing = false; syncUI();
+    });
+    audioEl.addEventListener('ended', () => {
+      if (!on || !usingLocal) return;
+      clearStall(); consecFails = 0; step(1, true);
+    });
+    audioEl.addEventListener('error', () => {
+      if (!on || !usingLocal) return;
+      const st = currentStation();
+      const tr = st && st.tracks[trackIdx];
+      console.error(`[PK XP Radio] localAudio error on "${tr ? tr.title : 'unknown'}" (${tr ? tr.localAudio : ''})`);
+      if (st && ++consecFails < st.tracks.length) step(1, true);
+    });
+    return audioEl;
   }
 
-  // the sound of turning the dial: a burst of static that sweeps, then settles into the station
-  function tune(secs) {
-    const t = ctx.currentTime;
-    n.music.gain.cancelScheduledValues(t); n.music.gain.setTargetAtTime(0, t, 0.03);
-    n.hiss.gain.cancelScheduledValues(t); n.hiss.gain.setValueAtTime(Math.max(n.hiss.gain.value, 0.0001), t);
-    n.hiss.gain.linearRampToValueAtTime(0.42, t + 0.06); n.hiss.gain.setTargetAtTime(HISS, t + secs, 0.12);
-    n.band.frequency.cancelScheduledValues(t); n.band.frequency.setValueAtTime(700, t);
-    n.band.frequency.exponentialRampToValueAtTime(4200, t + secs * 0.6); n.band.frequency.exponentialRampToValueAtTime(2400, t + secs + 0.2);
-    n.music.gain.setTargetAtTime(1, t + secs * 0.8, 0.18);
+  function ensurePlayer() {
+    if (player) return;
+    loadYTApi().then((YT) => {
+      if (player) return;
+      let host = document.getElementById('pk-radio-yt-host');
+      if (!host) {
+        const wrap = document.createElement('div');
+        wrap.className = 'pk-radio-engine';
+        wrap.setAttribute('aria-hidden', 'true');
+        host = document.createElement('div');
+        host.id = 'pk-radio-yt-host';
+        wrap.append(host);
+        document.body.append(wrap);
+      }
+      player = new YT.Player('pk-radio-yt-host', {
+        height: '112',
+        width: '200',
+        host: 'https://www.youtube.com',
+        playerVars: {
+          autoplay: 0,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady() {
+            playerReady = true;
+            try {
+              player.setVolume(Math.round(duckLevel * 100));
+              if (muted) player.mute();
+            } catch (_) { /* ignore */ }
+            if (pendingId && on) {
+              const id = pendingId;
+              pendingId = null;
+              player.loadVideoById(id);
+              armStall();
+            }
+          },
+          onStateChange(ev) {
+            const S = YT.PlayerState;
+            if (!on) return;
+            if (ev.data === S.PLAYING) {
+              clearStall();
+              consecFails = 0;
+              playing = true;
+              syncUI();
+            } else if (ev.data === S.PAUSED) {
+              clearStall();
+              playing = false;
+              syncUI();
+            } else if (ev.data === S.BUFFERING || ev.data === S.UNSTARTED) {
+              if (playing && !stallTimer) armStall();
+            } else if (ev.data === S.ENDED) {
+              clearStall();
+              consecFails = 0;
+              step(1, true);
+            }
+          },
+          onError(ev) {
+            const code = ev && ev.data;
+            clearStall();
+            if (!on || usingLocal) return;
+            const st = currentStation();
+            const tr = st && st.tracks[trackIdx];
+            console.error(`[PK XP Radio] YT onError code=${code} videoId=${tr ? tr.youtubeId : ''} title="${tr ? tr.title : 'unknown'}"`);
+            if (!st || !st.tracks.length) return;
+            if (navigator.onLine === false) {
+              if (say) say('You appear to be offline.');
+              stop();
+              return;
+            }
+            if (++consecFails >= st.tracks.length) {
+              if (say) say('No embeddable tracks played on this station right now.');
+              stop();
+              return;
+            }
+            // Instant auto-skip on error 2 / 5 / 100 / 101 / 150
+            step(1, true);
+          },
+        },
+      });
+    }).catch(() => {});
   }
 
-  function next() {
-    if (!on || !tracks || !tracks.length) return;
-    const mine = ++token, tr = tracks[order[at++ % order.length]];
-    tune(0.55);
-    setTimeout(() => {
-      if (!on || mine !== token) return;
-      el.src = tr.preview;
-      const p = el.play();
-      if (p && p.then) p.then(() => { fails = 0; }).catch(() => { if (on && mine === token && ++fails < 5) next(); });
-      say(`On the radio: ${tr.title}${tr.artists ? ' · ' + tr.artists : ''}`);
-    }, 380);
+  function ensureUI() {
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.id = 'pk-radio-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Boombox FM Radio');
+
+    const dot = document.createElement('span');
+    dot.className = 'pk-r-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
+    const stationsWrap = document.createElement('div');
+    stationsWrap.className = 'pk-r-stations';
+    stationsWrap.setAttribute('role', 'tablist');
+    stationsWrap.setAttribute('aria-label', 'Radio stations');
+
+    for (const [id, label] of [['bengali', 'Bengali'], ['hindi', 'Hindi'], ['english', 'English']]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pk-r-st';
+      b.textContent = label;
+      b.setAttribute('role', 'tab');
+      b.addEventListener('click', (e) => { e.stopPropagation(); switchStation(id); });
+      stationBtns[id] = b;
+      stationsWrap.append(b);
+    }
+
+    const now = document.createElement('div');
+    now.className = 'pk-r-now';
+    nowTitle = document.createElement('div');
+    nowTitle.className = 'pk-r-title';
+    nowTitle.textContent = 'Tuning FM…';
+    nowMeta = document.createElement('div');
+    nowMeta.className = 'pk-r-meta';
+    nowMeta.textContent = 'PK XP Boombox';
+    now.append(nowTitle, nowMeta);
+
+    const ctrls = document.createElement('div');
+    ctrls.className = 'pk-r-ctrls';
+
+    const mkBtn = (label, title, fn, cls = 'pk-r-btn') => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.textContent = label;
+      b.title = title;
+      b.setAttribute('aria-label', title);
+      b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+      return b;
+    };
+
+    const prevBtn = mkBtn('⏮', 'Previous track', () => { consecFails = 0; step(-1); });
+    playBtn = mkBtn('❚❚', 'Pause', () => togglePlay());
+    const nextBtn = mkBtn('⏭', 'Next track', () => { consecFails = 0; step(1); });
+    muteBtn = mkBtn('🔊', 'Mute', () => toggleMute());
+    const offBtn = mkBtn('✕', 'Turn the radio off', () => { stop(); if (say) say('Radio off.'); }, 'pk-r-btn pk-r-off');
+
+    ctrls.append(prevBtn, playBtn, nextBtn, muteBtn, offBtn);
+    bar.append(dot, stationsWrap, now, ctrls);
+    document.body.append(bar);
+  }
+
+  function syncUI() {
+    if (!bar) return;
+    bar.classList.toggle('on', on);
+    bar.classList.toggle('paused', !playing);
+    const wrap = document.querySelector('.pk-radio-engine');
+    if (wrap) wrap.classList.toggle('on', on);
+    for (const [id, b] of Object.entries(stationBtns)) {
+      const active = id === stationId;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    }
+    if (playBtn) {
+      playBtn.textContent = playing ? '❚❚' : '▶';
+      playBtn.title = playing ? 'Pause' : 'Play';
+      playBtn.setAttribute('aria-label', playBtn.title);
+    }
+    if (muteBtn) {
+      muteBtn.textContent = muted ? '🔇' : '🔊';
+      muteBtn.title = muted ? 'Unmute' : 'Mute';
+      muteBtn.setAttribute('aria-label', muteBtn.title);
+      muteBtn.classList.toggle('active', muted);
+    }
+    const st = currentStation();
+    const tr = st && st.tracks && st.tracks[trackIdx];
+    if (nowTitle && nowMeta) {
+      if (tr) {
+        nowTitle.textContent = tr.title;
+        nowMeta.textContent = `${tr.artist || ''} · ${st.label} FM`.replace(/^ · /, '');
+      } else {
+        nowTitle.textContent = 'No signal';
+        nowMeta.textContent = st ? st.subtitle : 'PK XP Boombox';
+      }
+    }
+  }
+
+  function playCurrent(quiet = false) {
+    const st = currentStation();
+    if (!st || !st.tracks || !st.tracks.length) { syncUI(); return; }
+    trackIdx = ((trackIdx % st.tracks.length) + st.tracks.length) % st.tracks.length;
+    const tr = st.tracks[trackIdx];
+    playing = true;
+    syncUI();
+    if (tr.localAudio) {
+      usingLocal = true;
+      pendingId = null;
+      try { if (player && playerReady && player.stopVideo) player.stopVideo(); } catch (_) { /* ignore */ }
+      const ae = ensureAudioEl();
+      ae.src = tr.localAudio;
+      ae.volume = duckLevel;
+      ae.muted = muted;
+      const pr = ae.play();
+      if (pr && pr.catch) pr.catch((e) => console.error(`[PK XP Radio] localAudio play failed: ${tr.localAudio}`, e));
+    } else if (tr.youtubeId) {
+      usingLocal = false;
+      if (audioEl) { try { audioEl.pause(); audioEl.src = ''; } catch (_) { /* ignore */ } }
+      if (player && playerReady && player.loadVideoById) {
+        try {
+          player.loadVideoById(tr.youtubeId);
+          armStall();
+        } catch (_) {
+          pendingId = tr.youtubeId;
+        }
+      } else {
+        pendingId = tr.youtubeId;
+      }
+    }
+    if (!quiet && say) say(`${st.label} FM: ${tr.title}${tr.artist ? ' — ' + tr.artist : ''}`);
+  }
+
+  function switchStation(id) {
+    consecFails = 0;
+    if (!data) {
+      load().then(() => { if (on) switchStation(id); });
+      return;
+    }
+    stationId = id;
+    trackIdx = 0;
+    if (on) playCurrent();
+    else syncUI();
+  }
+
+  function step(delta, quiet = false) {
+    const st = currentStation();
+    if (!st || !st.tracks || !st.tracks.length) return;
+    trackIdx = (trackIdx + delta + st.tracks.length) % st.tracks.length;
+    if (on) playCurrent(quiet);
+  }
+
+  function togglePlay() {
+    if (!on) return;
+    if (usingLocal && audioEl) {
+      if (playing) { playing = false; audioEl.pause(); }
+      else { playing = true; audioEl.play().catch(() => {}); }
+      syncUI();
+      return;
+    }
+    if (playing) {
+      playing = false;
+      clearStall();
+      try { if (player && playerReady) player.pauseVideo(); } catch (_) { /* ignore */ }
+    } else {
+      playing = true;
+      consecFails = 0;
+      try {
+        if (player && playerReady) { player.playVideo(); armStall(); }
+        else playCurrent(true);
+      } catch (_) { playCurrent(true); }
+    }
+    syncUI();
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    if (audioEl) audioEl.muted = muted;
+    try {
+      if (player && playerReady) {
+        if (muted) player.mute(); else player.unMute();
+      }
+    } catch (_) { /* ignore */ }
+    syncUI();
   }
 
   function start() {
-    if (!AC) { say('This browser cannot play the radio.'); return false; }
-    if (!ctx) build();
-    on = true; fails = 0;
-    if (ctx.state !== 'running') ctx.resume().catch(() => {});
-    try { el.src = SILENT; const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
-    n.master.gain.setTargetAtTime(0.9 * level, ctx.currentTime, 0.05);
-    tune(0.9);                                    // static straight away, so the click answers at once
-    load().then((list) => {
+    ensureUI();
+    ensurePlayer();
+    on = true;
+    consecFails = 0;
+    syncUI();
+    load().then((d) => {
       if (!on) return;
-      if (!list.length) { say('No signal on the radio. The playlist is on the computer.'); stop(); return; }
-      next();
+      if (!d) { if (say) say('Could not load radio stations.'); stop(); return; }
+      playCurrent();
     });
     return true;
   }
 
   function stop() {
-    if (!ctx) { on = false; return; }
-    on = false; token++;
-    const t = ctx.currentTime;
-    n.music.gain.cancelScheduledValues(t); n.music.gain.setTargetAtTime(0, t, 0.06);
-    n.hiss.gain.cancelScheduledValues(t); n.hiss.gain.setTargetAtTime(0, t, 0.06);
-    setTimeout(() => { if (!on) { try { el.pause(); } catch (_) {} } }, 320);
+    on = false;
+    playing = false;
+    usingLocal = false;
+    pendingId = null;
+    clearStall();
+    if (audioEl) { try { audioEl.pause(); audioEl.src = ''; } catch (_) { /* ignore */ } }
+    try { if (player && playerReady && player.stopVideo) player.stopVideo(); } catch (_) { /* ignore */ }
+    syncUI();
   }
 
   return {
     get on() { return on; },
     toggle() { if (on) { stop(); return false; } return start(); },
+    playStation(id) {
+      if (!id) return start();
+      stationId = id;
+      trackIdx = 0;
+      consecFails = 0;
+      if (!on) return start();
+      switchStation(id);
+      return true;
+    },
     stop,
-    // how loud the radio is from where you are standing (quieter once you lean into the monitor)
-    duck(k) { level = k; if (ctx && n) n.master.gain.setTargetAtTime(0.9 * k, ctx.currentTime, 0.25); },
+    duck(k) {
+      duckLevel = Math.max(0, Math.min(1, k));
+      if (audioEl) audioEl.volume = duckLevel;
+      try { if (player && playerReady && player.setVolume) player.setVolume(Math.round(duckLevel * 100)); } catch (_) { /* ignore */ }
+    },
     warm() { load().catch(() => {}); },
-    get state() { return { on, ctx: ctx ? ctx.state : null, time: el ? el.currentTime : 0, paused: el ? el.paused : true, track: el && el.src && !el.src.startsWith('data:') ? el.src.slice(0, 48) : '', stations: tracks ? tracks.length : 0, fails }; },   // for tests
+    get state() {
+      const st = currentStation();
+      return { on, playing, muted, station: stationId, trackIdx, stations: data ? data.stations.length : 0, count: st ? st.tracks.length : 0 };
+    },
   };
 }

@@ -1,0 +1,8 @@
+# Exclude heavy unused local media, backups, and offline authoring folders from Vercel deploys
+site/media/russells-saloon-halloween.mp4
+site/room/push-in.mp4
+site/room/push-out.mp4
+site/room/_backup_proj/
+docs/
+media/
+room/

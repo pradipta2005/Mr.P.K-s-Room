@@ -1,4 +1,4 @@
-// Kayzee XP — core. WebGL world + CSS3D windows/labels + WebGL front layer (window slabs + 3D cursor), one camera.
+// PK XP — core. WebGL world + CSS3D windows/labels + WebGL front layer (window slabs + 3D cursor), one camera.
 // The world (sky, clouds, hill, grass, light rig, post) is the locked hero look: do not restyle it here.
 import * as THREE from 'three';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
@@ -12,10 +12,10 @@ import * as W from './world.js';
 import * as S from './sprites.js';
 import { voxFor, iconImg, spriteURL } from './lib/icons.js';
 import * as Sound from './lib/sound.js';
-import { getSite } from './lib/site.js';
+import { getSite } from './lib/site.js?v=26';
 import { installCursors } from './lib/cursors.js';
-import { createWM } from './wm.js';
-import { createShell } from './shell.js';
+import { createWM } from './wm.js?v=26';
+import { createShell } from './shell.js?v=26';
 
 const params = new URLSearchParams(location.search);
 const SHOT = params.has('shot');

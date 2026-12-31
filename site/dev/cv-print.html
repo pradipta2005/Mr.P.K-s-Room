@@ -1,14 +1,57 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Kshitiz Mittal - CV</title>
-<link rel="stylesheet" href="/xp.css"><link rel="stylesheet" href="/apps/resume.css">
-<style>@page{size:A4;margin:0}html,body{margin:0;background:#fff}</style></head>
-<body><div class="app-resume rs-print" id="host"></div>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pradipta Khan - CV</title>
+<link rel="stylesheet" href="/xp.css">
+<link rel="stylesheet" href="/apps/resume.css">
+<style>
+  @page { size: A4; margin: 0 }
+  html, body { margin: 0; background: #fff; font-family: Tahoma, Verdana, sans-serif; color: #1b1e23; }
+  .pk-cv-fallback { max-width: 780px; margin: 28px auto; padding: 0 24px; line-height: 1.5; }
+  .pk-cv-fallback h1 { margin: 0 0 4px; font-size: 26px; color: #0e3a9a; }
+  .pk-cv-fallback h2 { margin: 18px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #245edc; border-bottom: 1px solid #d4d8e2; padding-bottom: 3px; }
+  .pk-cv-fallback ul { margin: 4px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<div class="app-resume rs-print" id="host">
+  <section class="pk-cv-fallback">
+    <h1>Pradipta Khan (PK)</h1>
+    <p><strong>Data · AI · Engineering</strong> · Howrah, West Bengal, India · Be Happy &amp; Kind<br>
+    Email: pradiptakhan005@gmail.com · Website: https://pradiptakhan.engineer · GitHub: https://github.com/pradipta2005 · LinkedIn: https://www.linkedin.com/in/pradipta-khan</p>
+    <h2>Education</h2>
+    <p><strong>B.Tech in Computer Science Engineering (Data Science)</strong> — NSHM Knowledge Campus, Durgapur (MAKAUT), 2022–2026 · CGPA: 7.91</p>
+    <h2>Experience</h2>
+    <p><strong>Data Science &amp; Analytics Intern — ZIDIO Development</strong> (Aug 2024 – Nov 2024)</p>
+    <ul>
+      <li>Cleaned and preprocessed 5,000+ structured records in Python (Pandas, NumPy), driving a 23% improvement in downstream data quality metrics.</li>
+      <li>Built a Scikit-learn Linear Regression model backed by statistical EDA, achieving a 0.91 R² score on validation data.</li>
+    </ul>
+    <h2>Core Skills</h2>
+    <p>Python (Pandas, NumPy, Scikit-learn, Plotly) · SQL (SQL Server, DuckDB, PostgreSQL, MySQL) · Power BI (DAX, Power Query) · Tableau · AWS (S3, Lambda, Glue, Athena, EC2) · Databricks · Medallion Architecture · FastAPI · Next.js 14 · Docker · LLMs &amp; RAG</p>
+    <h2>Flagship Projects</h2>
+    <ul>
+      <li><strong>End-to-End SQL Data Warehousing &amp; Analytics:</strong> 250,000+ CRM/ERP records, Medallion Architecture, star schema, 13+ T-SQL scripts.</li>
+      <li><strong>AWS Serverless ETL Pipeline:</strong> S3, Lambda, Glue, Athena, and IAM event-driven architecture.</li>
+      <li><strong>Quarry (vektor-studio):</strong> Multi-tenant Medallion Lakehouse &amp; AI Analytics Platform (FastAPI, DuckDB, Supabase RLS, Next.js 14).</li>
+      <li><strong>Samadhan Setu:</strong> Multilingual civic grievance portal across 8 Indian languages (BharatGen Embeddathon 2026).</li>
+      <li><strong>Plotiva &amp; Car Price Predictor:</strong> No-code AutoML &amp; Flask ML REST API (10,000+ records).</li>
+    </ul>
+  </section>
+</div>
 <script type="module">
-  // builds the same pages the Resume window prints, so headless Chrome can save them as the downloadable PDF
   import { buildPages } from '/apps/resume.js';
-  const site = await fetch('/api/site').then((r) => r.json()).catch(() => fetch('/data/site.json').then((r) => r.json()));
-  if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  const pages = buildPages(document.getElementById('host'), site.settings || {}, { compact: !new URLSearchParams(location.search).has('screen') });
-  document.title = 'pages:' + pages.length;
+  try {
+    const site = await fetch('/api/site').then((r) => r.ok ? r.json() : Promise.reject()).catch(() => fetch('/data/site.json').then((r) => r.json()));
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const host = document.getElementById('host');
+    host.textContent = '';
+    const pages = buildPages(host, site.settings || {}, { compact: !new URLSearchParams(location.search).has('screen') });
+    document.title = 'Pradipta Khan - CV (' + pages.length + 'p)';
+  } catch (_) { /* keep static fallback */ }
   window.__cvReady = true;
-</script></body></html>
+</script>
+</body>
+</html>

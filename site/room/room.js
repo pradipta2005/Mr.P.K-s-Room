@@ -9,7 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createRadio } from './radio.js';
+import { createRadio } from './radio.js?v=24';
 
 const params = new URLSearchParams(location.search);
 const SHOT = params.has('shot');
@@ -21,7 +21,7 @@ const MAX_FOV = 67;                                   // the seat render covers 
 const B = (a) => new THREE.Vector3(a[0], a[2], -a[1]); // Blender (x, y, z-up) -> three (x, y-up, z)
 // a personal link (/hi/<slug>, made on the admin page) greets one recruiter by name and opens what they should see first
 const SLUG = ((location.pathname.match(/^\/hi\/([a-z0-9-]{1,40})\/?$/i) || [])[1] || params.get('for') || '').toLowerCase();
-const siteP = fetch('/api/site').then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => fetch('/data/site.json').then((r) => r.json())).catch(() => ({ settings: {}, projects: [] }));
+const siteP = fetch('/api/site').then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => fetch('/data/site.json?v=24').then((r) => r.json())).catch(() => ({ settings: {}, projects: [] }));
 const linkP = SLUG ? fetch('/api/link?s=' + encodeURIComponent(SLUG)).then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.ok ? j : null)).catch(() => null) : Promise.resolve(null);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: SHOT });
@@ -149,7 +149,7 @@ function drawSaver(dt) {
   sv.x += sv.vx * dt; sv.y += sv.vy * dt;
   if (sv.x < 20 || sv.x > 1024 - 380) { sv.vx *= -1; sv.x = Math.max(20, Math.min(1024 - 380, sv.x)); sv.hue = (sv.hue + 67) % 360; }
   if (sv.y < 90 || sv.y > 768 - 40) { sv.vy *= -1; sv.y = Math.max(90, Math.min(768 - 40, sv.y)); sv.hue = (sv.hue + 67) % 360; }
-  g.textAlign = 'left'; g.fillStyle = `hsl(${sv.hue} 90% 62%)`; g.font = 'bold 84px Tahoma, Verdana, sans-serif'; g.fillText('Kayzee', sv.x, sv.y);
+  g.textAlign = 'left'; g.fillStyle = `hsl(${sv.hue} 90% 62%)`; g.font = 'bold 84px Tahoma, Verdana, sans-serif'; g.fillText('PK XP', sv.x, sv.y);
   g.font = 'bold 44px Tahoma, Verdana, sans-serif'; g.fillStyle = '#fff'; g.fillText('xp', sv.x + 300, sv.y - 44);
 }
 function drawScreen(dt = 0.016) {
@@ -157,9 +157,9 @@ function drawScreen(dt = 0.016) {
   if (bootT < 0) return;
   if (saver && bootT > 4) { drawSaver(dt); return; }
   if (bootT < 3.4) {
-    g.fillStyle = '#fff'; g.font = 'bold 120px Tahoma, Verdana, sans-serif'; g.textAlign = 'center'; g.fillText('Kayzee', 500, 400);
+    g.fillStyle = '#fff'; g.font = 'bold 120px Tahoma, Verdana, sans-serif'; g.textAlign = 'center'; g.fillText('PK', 500, 400);
     g.fillStyle = '#ff7a1a'; g.font = 'bold 60px Tahoma, Verdana, sans-serif'; g.fillText('xp', 735, 330);
-    g.fillStyle = '#fff'; g.font = 'bold 26px Tahoma, Verdana, sans-serif'; g.textAlign = 'left'; g.fillText('Kshitiz Mittal®', 318, 290);
+    g.fillStyle = '#fff'; g.font = 'bold 26px Tahoma, Verdana, sans-serif'; g.textAlign = 'left'; g.fillText('Pradipta Khan®', 318, 290);
     g.strokeStyle = '#b8b8b8'; g.lineWidth = 3; roundRect(392, 500, 240, 26, 8); g.stroke();
     const p = ((bootT * 0.62) % 1) * 300 - 50;
     for (let i = 0; i < 3; i++) {
@@ -423,26 +423,26 @@ try { if (sessionStorage.getItem('kz.note') === '0') document.body.classList.add
 document.getElementById('note-x').addEventListener('click', (e) => { e.stopPropagation(); document.body.classList.add('note-off'); try { sessionStorage.setItem('kz.note', '0'); } catch (_) {} });
 
 const ART = [
-  { hot: 'poster_destress', src: 'poster-destress', t: 'It’s That Time of the Year', d: 'Pre-exam Destress campaign poster · DkIT Students’ Union' },
-  { hot: 'poster_ball', src: 'poster-ball', t: 'Enchanted Ball', d: 'Event poster · ESN DkIT' },
-  { hot: 'poster_reset', src: 'poster-reset', t: 'Reset in 60 seconds', d: 'Carousel cover · DkIT Students’ Union' },
-  { hot: 'drawing0', src: 'draw-2-breathe-in-a-box', t: 'Breathe in a box', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing1', src: 'draw-6-go-look-at-the-sky', t: 'Go look at the sky', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing2', src: 'draw-3-shake-it-out', t: 'Shake it out', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing3', src: 'draw-5-look-around', t: 'Look around', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing4', src: 'draw-8-do-it-together', t: 'Do it together', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'mags', src: 'mag-2-everything-due', t: 'Everything due', d: 'Slide from the Destress campaign' },
-  { src: 'mag-5-start-small', t: 'Start small', d: 'Slide from the Destress campaign' },
-  { src: 'mag-6-not-alone', t: 'Not alone', d: 'Slide from the Destress campaign' },
+  { hot: 'poster_destress', src: 'poster-destress', t: 'Quiet Hours', d: 'A gentle reminder to slow down when the desk gets busy' },
+  { hot: 'poster_ball', src: 'poster-ball', t: 'Howrah Evenings', d: 'Late sunlight, warm air, and a clear head' },
+  { hot: 'poster_reset', src: 'poster-reset', t: 'Certificates & Milestones', d: 'A few quiet milestones along the way' },
+  { hot: 'drawing0', src: 'draw-2-breathe-in-a-box', t: 'Breathe in a box', d: 'Four counts in, four counts out' },
+  { hot: 'drawing1', src: 'draw-6-go-look-at-the-sky', t: 'Go look at the sky', d: 'Good for the eyes after hours at a screen' },
+  { hot: 'drawing2', src: 'draw-3-shake-it-out', t: 'Step away for a bit', d: 'Most bugs solve themselves on a short walk' },
+  { hot: 'drawing3', src: 'draw-5-look-around', t: 'Look around', d: 'A quiet room is a nice place to think' },
+  { hot: 'drawing4', src: 'draw-8-do-it-together', t: 'Be Happy & Kind', d: 'The one rule pinned above the desk' },
+  { hot: 'mags', src: 'mag-2-everything-due', t: 'Study stack', d: 'Loose pages, chai stains, and honest notes' },
+  { src: 'mag-5-start-small', t: 'Start small', d: 'One small page is better than none' },
+  { src: 'mag-6-not-alone', t: 'Keep going', d: 'Slow progress still counts' },
 ];
 // the radio plays in the room (it does not send you to the computer): clips of my playlist, out of the left speaker
 const radio = createRadio({ say: (m) => toast(m) });
 const ACT = {
   computer: { tip: COARSE ? 'Tap to power on' : 'Power on the computer', run: () => enter(false) },
   boombox: { tip: () => (radio.on ? 'Turn the radio off' : 'Turn the radio on'), run: () => { if (!radio.toggle()) toast('Radio off.'); hover = null; } },
-  lanyard: { tip: 'Students’ Union: see my résumé', run: () => enter(false, { id: 'resume' }) },
+  lanyard: { tip: 'ID card: see my résumé', run: () => enter(false, { id: 'resume' }) },
   note0: { tip: 'Get in touch', run: () => enter(false, { id: 'contact' }) },
-  note1: { tip: 'call mum', run: () => toast('Done. She says hi.') },
+  note1: { tip: 'Be Happy & Kind', run: () => toast('Be Happy & Kind. That is the whole plan.') },
   camera: { tip: 'See my projects', run: () => enter(false, { id: 'projects' }) },
   cube: { tip: 'Play a game', run: () => enter(false, { id: 'games' }) },
   lamp: { tip: 'Switch the lamp', run: () => toggleLamp() },
@@ -450,23 +450,23 @@ const ACT = {
 ART.forEach((a, i) => { if (a.hot) ACT[a.hot] = { tip: a.t, run: () => openArt(i) }; });
 // easter eggs: small things around the room that answer back
 function getCv() {
-  const a = document.createElement('a'); a.href = '/room/Kshitiz_Mittal_CV.pdf'; a.download = 'Kshitiz_Mittal_CV.pdf'; a.target = '_blank'; a.rel = 'noopener';
-  document.body.append(a); a.click(); a.remove(); seen('cv-download'); toast('CV.DOC saved to your downloads.');
+  const a = document.createElement('a'); a.href = '/room/Pradipta_Khan_Resume_final.pdf'; a.download = 'Pradipta_Khan_Resume_final.pdf'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  document.body.append(a); a.click(); a.remove(); seen('cv-download'); toast('Pradipta_Khan_Resume_final.pdf downloaded.');
 }
 let bearPokes = 0;
 Object.assign(ACT, {
-  bear: { tip: 'Hello', run: () => toast(++bearPokes >= 5 ? 'Okay, okay. He likes you.' : 'He has sat through every draft.') },
-  trophy: { tip: 'Trophy', run: () => toast('Awarded for most browser tabs open at once.') },
-  globe: { tip: 'Globe', run: () => toast('Arunachal Pradesh to Dundalk. Long commute.') },
-  robot: { tip: 'Robot', run: () => { beep(); toast('BEEP. Portfolio compiled. Zero errors.'); } },
-  alarm: { tip: 'What time is it?', run: () => toast(`It is ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Good moment to send an interview invite.`) },
-  mug: { tip: 'Mug', run: () => toast('Empty. A deadline must be close.') },
-  headphones: { tip: 'Put the headphones on', run: () => enter(false, { id: 'music', args: { shuffle: true } }) },
-  plant: { tip: 'Plant', run: () => toast('Still alive. I keep content calendars the same way.') },
-  succulent: { tip: 'Succulent', run: () => toast('Low maintenance. High output.') },
-  switch: { tip: 'Light switch', run: () => party('Party mode. Eight seconds only, this is a workplace.') },
-  toybox: { tip: 'Toy box', run: () => toast('Old toys, new tricks.') },
-  backpack: { tip: 'Backpack', run: () => toast('Packed: camera, drone, laptop, charger. Always the charger.') },
+  bear: { tip: 'Hello', run: () => toast(++bearPokes >= 5 ? 'Okay, okay. He likes you.' : 'Sat through every late-night study session.') },
+  trophy: { tip: 'Trophy', run: () => toast('Awarded for surviving debugging at 2 AM.') },
+  globe: { tip: 'Globe', run: () => toast('Howrah, West Bengal, India. Be Happy & Kind.') },
+  robot: { tip: 'Robot', run: () => { beep(); toast('BEEP. Still thinking. Need chai.'); } },
+  alarm: { tip: 'What time is it?', run: () => toast(`It is ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Time for a short walk or a cup of chai.`) },
+  mug: { tip: 'Mug', run: () => toast('Empty again. Definitely time for a refill.') },
+  headphones: { tip: "Put the headphones on · PK's Late-Night Desk", run: () => enter(false, { id: 'music', args: { shuffle: true } }) },
+  plant: { tip: 'Plant', run: () => toast('Still alive. Taking it one day at a time.') },
+  succulent: { tip: 'Succulent', run: () => toast('Quiet corner, steady growth.') },
+  switch: { tip: 'Light switch', run: () => party('Party mode. Eight seconds only, then back to calm.') },
+  toybox: { tip: 'Toy box', run: () => toast('Old notebooks, new ideas.') },
+  backpack: { tip: 'Backpack', run: () => toast('Packed: laptop, charger, GATE DA sheets, headphones. Always the charger.') },
 });
 for (let i = 0; i < 4; i++) ACT['car' + i] = { tip: 'Toy car', run: () => { beep(140, 0.25, 'sawtooth'); toast('Vroom.'); } };
 for (const [k, b] of Object.entries(meta.hot || {})) {
@@ -568,13 +568,15 @@ async function openLane() {
   if (laneBuilt) return; laneBuilt = true;
   const site = await siteP, st = site.settings || {}, body = document.getElementById('lane-body');
   body.textContent = '';
-  body.append(el('h1', null, st.displayName || 'Kshitiz Mittal'), el('p', 'role', st.role || ''), el('p', 'about', st.about || ''));
+  body.append(el('h1', null, st.displayName || 'Pradipta Khan'), el('p', 'role', st.role || ''), el('p', 'about', st.about || ''));
   const row = el('div', 'row');
-  const cv = el('a', 'go primary', 'Download CV (PDF)'); cv.href = st.resumePdfUrl || '/room/Kshitiz_Mittal_CV.pdf'; cv.download = 'Kshitiz_Mittal_CV.pdf'; cv.target = '_blank'; cv.rel = 'noopener';
+  const cv = el('a', 'go primary', 'Download CV (PDF)'); cv.href = st.resumePdfUrl || '/room/Pradipta_Khan_Resume_final.pdf'; cv.download = 'Pradipta_Khan_Resume_final.pdf'; cv.target = '_blank'; cv.rel = 'noopener noreferrer';
   cv.addEventListener('click', () => seen('cv-download'));
   row.append(cv);
+  if (st.website) { const w = el('a', 'go', 'Website'); w.href = st.website; w.target = '_blank'; w.rel = 'noopener noreferrer'; row.append(w); }
+  if (st.github) { const g = el('a', 'go', 'GitHub'); g.href = st.github; g.target = '_blank'; g.rel = 'noopener noreferrer'; row.append(g); }
   if (st.contactEmail) { const m = el('a', 'go', 'Email me'); m.href = 'mailto:' + st.contactEmail; row.append(m); }
-  if (st.linkedin) { const l = el('a', 'go', 'LinkedIn'); l.href = st.linkedin; l.target = '_blank'; l.rel = 'noopener'; row.append(l); }
+  if (st.linkedin) { const l = el('a', 'go', 'LinkedIn'); l.href = st.linkedin; l.target = '_blank'; l.rel = 'noopener noreferrer'; row.append(l); }
   body.append(row, el('h2', null, 'Top work'));
   const list = el('div', 'cards');
   for (const p of (site.projects || []).filter((p) => p.visible !== false).slice(0, 3)) {
@@ -590,7 +592,100 @@ async function openLane() {
   body.append(all);
 }
 function closeLane() { lane.classList.remove('on'); }
-document.getElementById('fast').addEventListener('click', (e) => { e.stopPropagation(); if (zoomed) leave(); openLane(); });
+// ---------------------------------------------------------------- Classic understated Windows XP NTLDR Boot Menu
+const spinVeil = document.getElementById('pk-spin-veil');
+const ntRows = [...document.querySelectorAll('#pk-ntldr .nt-row')];
+const ntStatus = document.getElementById('nt-status');
+const ntPauseBtn = document.getElementById('nt-pause');
+const ntAgainBtn = document.getElementById('nt-open-again');
+const BOOT_TARGETS = [
+  { label: 'pradiptakhan.engineer', url: 'https://pradiptakhan.engineer/' },
+  { label: 'pradipta2005.github.io', url: 'https://pradipta2005.github.io/' },
+];
+const BOOT_TOTAL_MS = 4000;
+let ntIdx = 0, ntRemainMs = BOOT_TOTAL_MS, ntPaused = false, ntLaunched = false;
+let ntTickTimer = 0;
+function clearBootTimers() {
+  clearInterval(ntTickTimer); ntTickTimer = 0;
+}
+function paintBootHighlight(idx) {
+  ntIdx = idx;
+  ntRows.forEach((r, i) => {
+    const on = i === idx;
+    r.classList.toggle('active', on);
+    r.setAttribute('aria-selected', String(on));
+  });
+}
+function updateBootCountdownUI() {
+  const secs = Math.max(0, Math.ceil(ntRemainMs / 1000));
+  if (ntLaunched) {
+    ntStatus.textContent = `Opened ${BOOT_TARGETS[ntIdx].label}`;
+  } else if (ntPaused) {
+    ntStatus.textContent = `Paused on ${BOOT_TARGETS[ntIdx].label}`;
+  } else {
+    ntStatus.textContent = `Use ↑ ↓ to select, ENTER to open. Starting automatically in ${secs}s`;
+  }
+}
+function launchBootTarget(idx = ntIdx) {
+  clearBootTimers();
+  paintBootHighlight(idx);
+  ntLaunched = true;
+  ntRemainMs = 0;
+  ntPauseBtn.hidden = true;
+  ntAgainBtn.hidden = false;
+  updateBootCountdownUI();
+  window.open(BOOT_TARGETS[idx].url, '_blank', 'noopener,noreferrer');
+}
+function startBootCountdown() {
+  clearInterval(ntTickTimer);
+  ntPauseBtn.hidden = false;
+  ntPauseBtn.textContent = ntPaused ? 'Resume' : 'Pause';
+  updateBootCountdownUI();
+  ntTickTimer = setInterval(() => {
+    if (ntPaused || ntLaunched) return;
+    ntRemainMs = Math.max(0, ntRemainMs - 100);
+    updateBootCountdownUI();
+    if (ntRemainMs <= 0) launchBootTarget(ntIdx);
+  }, 100);
+}
+function resetBootCountdown() {
+  if (ntLaunched) return;
+  ntRemainMs = BOOT_TOTAL_MS;
+  updateBootCountdownUI();
+}
+function toggleBootPause() {
+  if (ntLaunched) return;
+  ntPaused = !ntPaused;
+  ntPauseBtn.textContent = ntPaused ? 'Resume' : 'Pause';
+  updateBootCountdownUI();
+}
+function openSpinner(opts = {}) {
+  if (zoomed && !opts.keepZoom) leave();
+  closeLane(); closeArt(); setHover(null);
+  clearBootTimers();
+  ntPaused = !!opts.paused; ntLaunched = false;
+  ntRemainMs = BOOT_TOTAL_MS;
+  ntPauseBtn.hidden = false; ntPauseBtn.textContent = ntPaused ? 'Resume' : 'Pause';
+  ntAgainBtn.hidden = true;
+  const winner = Math.random() < 0.5 ? 0 : 1;
+  paintBootHighlight(winner);
+  spinVeil.classList.add('on');
+  startBootCountdown();
+  ntRows[winner].focus({ preventScroll: true });
+}
+function closeSpinner() {
+  clearBootTimers();
+  spinVeil.classList.remove('on');
+}
+ntRows.forEach((r, i) => {
+  r.addEventListener('click', (e) => { e.stopPropagation(); launchBootTarget(i); });
+});
+ntPauseBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleBootPause(); });
+ntAgainBtn.addEventListener('click', (e) => { e.stopPropagation(); window.open(BOOT_TARGETS[ntIdx].url, '_blank', 'noopener,noreferrer'); });
+document.getElementById('fast').addEventListener('click', (e) => { e.stopPropagation(); openSpinner(); });
+document.getElementById('nt-x').addEventListener('click', (e) => { e.stopPropagation(); closeSpinner(); });
+spinVeil.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === spinVeil) closeSpinner(); });
+document.getElementById('nt-to-lane').addEventListener('click', (e) => { e.stopPropagation(); closeSpinner(); openLane(); });
 document.getElementById('lane-x').addEventListener('click', (e) => { e.stopPropagation(); closeLane(); });
 lane.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === lane) closeLane(); });
 
@@ -599,10 +694,12 @@ let zoom = null, zoomed = false, iframe = null, siteReady = false, queued = null
 const SITE_URL = params.get('site') || '/';
 const UP = new THREE.Vector3(0, 1, 0);
 const D2R = Math.PI / 180;
-function parkPose() {   // stand exactly where the close-up was rendered (so the picture is that render, untouched) and zoom the lens until the glass fills ~84% of the height
+function parkPose() {   // tightly frame the CRT glass & bezel so background wall posters fall cleanly out of frame while keeping taskbar & icons unclipped
   const pos = B(meta.camB.pos), d = pos.distanceTo(screenCenter), sw = meta.screen.w;
-  const small = Math.min(innerWidth, innerHeight) < 620;      // phones: let the glass fill as much of the display as it can
-  const th = Math.max((screenH / (small ? 0.94 : 0.84)) / 2 / d, (sw / (small ? 0.985 : 0.92)) / 2 / (d * camera.aspect));
+  const small = Math.min(innerWidth, innerHeight) < 620;
+  const fillH = small ? 0.96 : 0.935;
+  const fillW = small ? 0.985 : 0.965;
+  const th = Math.max((screenH / fillH) / 2 / d, (sw / fillW) / 2 / (d * camera.aspect));
   return { pos, look: screenCenter.clone(), fov: 2 * Math.atan(th) / D2R };
 }
 function setFov(f) { camera.fov = f; camera.updateProjectionMatrix(); }
@@ -610,8 +707,10 @@ function placeCrt() {
   const hw = meta.screen.w / 2, hh = meta.screen.h / 2, c = [];
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) c.push(new THREE.Vector3(screenCenter.x + sx * hw, screenCenter.y + sy * hh, screenCenter.z).project(camera));
   const xs = c.map((v) => (v.x + 1) / 2 * innerWidth), ys = c.map((v) => (1 - v.y) / 2 * innerHeight);
-  const l = Math.round(Math.min(...xs)), t = Math.round(Math.min(...ys));
-  const w = Math.round(Math.max(...xs) - l), h = Math.round(Math.max(...ys) - t);
+  // Inset slightly inside the matte CRT bezel so zero sky pixels or rounded corners bleed past the frame
+  const inset = 2;
+  const l = Math.round(Math.min(...xs)) + inset, t = Math.round(Math.min(...ys)) + inset;
+  const w = Math.max(100, Math.round(Math.max(...xs) - l) - inset), h = Math.max(80, Math.round(Math.max(...ys) - t) - inset);
   Object.assign(crt.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' });
   fitIframe(w, h);
 }
@@ -630,6 +729,7 @@ function siteUrl(target) {
   if (target) { u.searchParams.set('open', target.id); if (target.args && target.args.shuffle) u.searchParams.set('shuffle', '1'); }
   else u.searchParams.set('desktop', '1');
   u.searchParams.set('room', '1');
+  u.searchParams.set('v', '26');
   return u.pathname + u.search;
 }
 function tellSite(target) {
@@ -641,7 +741,7 @@ function ensureIframe(target) {
   try { localStorage.setItem('kz.seen', '1'); } catch (_) {}
   iframe = document.createElement('iframe');
   fitIframe(parseFloat(crt.style.width), parseFloat(crt.style.height));
-  iframe.src = siteUrl(target); iframe.title = 'Kayzee XP portfolio'; iframe.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write';
+  iframe.src = siteUrl(target); iframe.title = 'PK XP portfolio'; iframe.setAttribute('scrolling', 'no'); iframe.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write';
   crt.prepend(iframe);
   setTimeout(() => { if (!siteReady) { siteReady = true; reveal(); } }, 9000);      // never leave the glass waiting for a slow load
 }
@@ -650,6 +750,10 @@ function reveal() {     // the live site goes on the glass only once it has draw
   if (queued) { tellSite(queued); queued = null; }
   crt.classList.add('on'); try { iframe.focus(); } catch (_) {}
   revealAt = performance.now(); kick();
+  // Start the Welcome greeting timer only AFTER the camera lands on the CRT (skip during the 7-Act Live Tour)
+  if (!tourActive) {
+    try { iframe.contentWindow.postMessage({ kz: 'zoom-landed' }, location.origin); } catch (_) {}
+  }
 }
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
@@ -657,6 +761,11 @@ addEventListener('message', (e) => {
   else if (e.data.kz === 'app' && typeof e.data.id === 'string') {
     seen(e.data.id.slice(0, 60));
     if (e.data.id === 'music' || e.data.id === 'media') radio.stop();      // the computer is about to play something itself
+  } else if (e.data.kz === 'radio') {
+    if (e.data.action === 'play' && e.data.station) radio.playStation(e.data.station);
+    else radio.toggle();
+  } else if (e.data.kz === 'cmdk') {
+    openCmdK();
   }
 });
 function enter(fast, target) {
@@ -673,16 +782,14 @@ function enter(fast, target) {
   camera.up.copy(UP); setFov(p.fov); camera.position.copy(p.pos); camera.lookAt(p.look); camera.updateMatrixWorld(); placeCrt();
   camera.up.copy(su); setFov(sf); camera.position.copy(sp); camera.quaternion.copy(sq); camera.updateMatrixWorld();
   ensureIframe(target);
-  const f = ZF ? null : startFilm('in', fast ? 2.4 : 1);
-  zoom = { t0: performance.now(), dur: fast ? 800 : 2000, from: f ? camPos0.clone() : camera.position.clone(), fromLook: lookTarget.clone(), to: p.pos, toLook: p.look, upFrom: camUp.clone(), upTo: UP, fovFrom: roomFov(), fovTo: p.fov, dir: 'in', film: f };
+  zoom = { t0: performance.now(), dur: fast ? 520 : 820, from: camera.position.clone(), fromLook: lookTarget.clone(), to: p.pos, toLook: p.look, upFrom: camUp.clone(), upTo: UP, fovFrom: roomFov(), fovTo: p.fov, dir: 'in', film: null };
   everZoomed = true; hit('update');
   kick();
 }
 function leave() {
   if (zoom || !zoomed) return;
   zoomed = false; document.body.classList.remove('zoomed'); crt.classList.remove('on'); crtMat.uniforms.uBlank.value = 0; radio.duck(1);
-  const f = ZF ? null : startFilm('out', 1.3);
-  zoom = { t0: performance.now(), dur: 1500, from: camera.position.clone(), fromLook: screenCenter.clone(), to: camPos0.clone(), toLook: lookTarget.clone(), upFrom: UP, upTo: camUp.clone(), fovFrom: camera.fov, fovTo: roomFov(), dir: 'out', film: f };
+  zoom = { t0: performance.now(), dur: 760, from: camera.position.clone(), fromLook: screenCenter.clone(), to: camPos0.clone(), toLook: lookTarget.clone(), upFrom: UP, upTo: camUp.clone(), fovFrom: camera.fov, fovTo: roomFov(), dir: 'out', film: null };
   kick();
 }
 addEventListener('pointermove', (e) => {
@@ -713,7 +820,13 @@ addEventListener('keydown', (e) => {
   }
 });
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (lb.classList.contains('on')) closeArt(); else if (lane.classList.contains('on')) closeLane(); else if (zoomed) leave(); }
+  if (e.key === 'Escape') { if (cmdkVeil.classList.contains('on')) closeCmdK(); else if (tourEndVeil.classList.contains('on')) closeTourEnd(); else if (tourActive) stopTour('Tour exited — explore freely or press ▶ Tour anytime.'); else if (spinVeil.classList.contains('on')) closeSpinner(); else if (lb.classList.contains('on')) closeArt(); else if (lane.classList.contains('on')) closeLane(); else if (zoomed) leave(); }
+  else if (tourActive && e.key === ' ') { e.preventDefault(); toggleTourPause(); }
+  else if (spinVeil.classList.contains('on')) {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); paintBootHighlight(ntIdx === 0 ? 1 : 0); resetBootCountdown(); }
+    else if (e.key === 'Enter') { e.preventDefault(); launchBootTarget(ntIdx); }
+    else if (e.key === ' ') { e.preventDefault(); toggleBootPause(); }
+  }
   else if (lb.classList.contains('on')) { if (e.key === 'ArrowLeft') openArt(artIdx - 1); else if (e.key === 'ArrowRight') openArt(artIdx + 1); }
   else if (!zoomed && !lane.classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) enter(false);
 });
@@ -726,12 +839,395 @@ addEventListener('resize', () => {
   else if (zoom) { zoom.fovTo = zoom.dir === 'in' ? parkPose().fov : roomFov(); }
   kick();
 });
-// the close-up render streams in behind the scenes; the zoom uses it as soon as it is there
+// the close-up render streams in behind the scenes; the live WebGL camera tween blends into it smoothly
 loadTex('/room/projB.jpg').then((t) => { roomMat.uniforms.tB.value = t; roomMat.uniforms.uHasB.value = 1; kick(); }).catch(() => {});
 setTimeout(loadOff, 4000);
-setTimeout(loadFilm, 1200);
 setTimeout(() => radio.warm(), 6000);      // fetch the station list ahead of the first click on the radio
-window.__kzRoom = { get radio() { return radio.state; }, get dpr() { return DPR; }, get film() { return film.visible; }, get ready() { return Object.fromEntries(Object.entries(films).map(([k, f]) => [k, f.v.readyState])); } };   // for tests
+window.__kzRoom = { get radio() { return radio.state; }, get dpr() { return DPR; }, get film() { return false; }, get ready() { return {}; } };   // for tests
+
+// ---------------------------------------------------------------- Cinematic 7-Act Self-Driving Tour — Director's Pass (?demo=1 + ▶ Tour)
+const tourBtn = document.getElementById('pk-tour-btn');
+const tourHud = document.getElementById('pk-tour-hud');
+const tourStepEl = document.getElementById('pk-tour-step');
+const tourMsgEl = document.getElementById('pk-tour-msg');
+const tourProgEl = document.getElementById('pk-tour-prog');
+const tourPauseBtn = document.getElementById('pk-tour-pause');
+const tourExitBtn = document.getElementById('pk-tour-exit');
+const tourLower = document.getElementById('pk-tour-lower');
+const crtFlash = document.getElementById('pk-crt-flash');
+const chDotsWrap = document.getElementById('pk-ch-dots');
+const tourEndVeil = document.getElementById('pk-tour-end-veil');
+const TOUR_TOTAL_MS = 23500;
+let tourActive = false, tourPaused = false, tourElapsed = 0, tourTimer = 0, tourLastCue = -1, tourFadeTimer = 0, matrixBurstOn = false;
+
+function sendBridge(id, args) {
+  const t = { id, args };
+  try {
+    if (siteReady && iframe) tellSite(t);
+    else queued = t;
+  } catch (_) { /* ignore if iframe is still warming */ }
+}
+
+function clearRadioTourFx() {
+  const rb = document.getElementById('pk-radio-bar');
+  if (!rb) return;
+  rb.classList.remove('tour-pulse');
+  rb.querySelectorAll('.pk-r-st').forEach((b) => b.classList.remove('tour-lit'));
+}
+
+function litRadioStation(idx) {
+  const rb = document.getElementById('pk-radio-bar');
+  if (!rb) return;
+  rb.classList.add('tour-pulse');
+  if (!rb.querySelector('.pk-tour-eq')) {
+    const eq = document.createElement('span');
+    eq.className = 'pk-tour-eq';
+    eq.setAttribute('aria-hidden', 'true');
+    eq.innerHTML = '<i></i><i></i><i></i>';
+    rb.append(eq);
+  }
+  const sts = rb.querySelectorAll('.pk-r-st');
+  sts.forEach((b, i) => b.classList.toggle('tour-lit', i === idx));
+}
+
+const TOUR_CHAPTERS = [
+  { at: 0, label: '01 Establishing' },
+  { at: 3200, label: '02 CRT Desktop' },
+  { at: 5500, label: '03 PK Assistant' },
+  { at: 9800, label: '04 Command Prompt' },
+  { at: 13200, label: '05 Music & Apps' },
+  { at: 16500, label: '06 FM Radio' },
+  { at: 19800, label: '07 Boot Manager' },
+];
+
+const TOUR_CUES = [
+  {
+    at: 0,
+    ch: 0,
+    badge: '01 / 07 · ESTABLISHING',
+    msg: 'Pradipta Khan (PK) — Data Science, SQL, AI & interactive web engineering.',
+    run: () => {
+      closeSpinner();
+      clearRadioTourFx();
+      tourLower.classList.add('on');
+    },
+  },
+  {
+    at: 3200,
+    ch: 1,
+    badge: '02 / 07 · CRT DESKTOP',
+    msg: 'Entering the interactive Windows XP desktop.',
+    run: () => {
+      tourLower.classList.remove('on');
+      clearRadioTourFx();
+      if (!zoomed && !zoom) enter(false);
+    },
+  },
+  {
+    at: 5500,
+    ch: 2,
+    live: true,
+    badge: '03 / 07 · LIVE STREAMING',
+    msg: 'Built-in PK Assistant — bilingual, voice-free, privacy-safe, live streaming.',
+    run: () => {
+      tourLower.classList.remove('on');
+      clearRadioTourFx();
+      sendBridge('assistant', { prompt: 'What are the skills he has' });
+    },
+  },
+  {
+    at: 9800,
+    ch: 3,
+    badge: '04 / 07 · COMMAND PROMPT',
+    msg: 'Authentic Command Prompt & Run dialog with custom developer commands.',
+    run: () => {
+      tourLower.classList.remove('on');
+      clearRadioTourFx();
+      sendBridge('terminal', { cmd: 'whoami' });
+    },
+  },
+  {
+    at: 11200,
+    ch: 3,
+    badge: '04 / 07 · COMMAND PROMPT',
+    msg: 'Matrix rain burst & "Be Happy & Kind" — try typing matrix anytime.',
+    run: () => {
+      sendBridge('terminal', { cmd: 'motto' });
+      sendBridge('terminal', { cmd: 'matrix' });
+      matrixBurstOn = true;
+    },
+  },
+  {
+    at: 12500,
+    ch: 3,
+    badge: '04 / 07 · COMMAND PROMPT',
+    msg: 'Closing Matrix burst for the next showcase…',
+    run: () => {
+      if (matrixBurstOn) { sendBridge('terminal', { cmd: 'matrix' }); matrixBurstOn = false; }
+    },
+  },
+  {
+    at: 13200,
+    ch: 4,
+    badge: '05 / 07 · MUSIC & APPS',
+    msg: '22-track late-night playlist, interactive Command Guide & classic XP apps.',
+    run: () => {
+      if (matrixBurstOn) { sendBridge('terminal', { cmd: 'matrix' }); matrixBurstOn = false; }
+      clearRadioTourFx();
+      sendBridge('music');
+    },
+  },
+  {
+    at: 16500,
+    ch: 5,
+    badge: '06 / 07 · FM RADIO',
+    msg: '3-station FM Boombox Radio — tuning Bengali Nostalgia.',
+    run: () => { litRadioStation(0); },
+  },
+  {
+    at: 17600,
+    ch: 5,
+    badge: '06 / 07 · FM RADIO',
+    msg: '3-station FM Boombox Radio — tuning 90s Hindi Classics.',
+    run: () => { litRadioStation(1); },
+  },
+  {
+    at: 18700,
+    ch: 5,
+    badge: '06 / 07 · FM RADIO',
+    msg: '3-station FM Boombox Radio — tuning English Favorites.',
+    run: () => { litRadioStation(2); },
+  },
+  {
+    at: 19800,
+    ch: 6,
+    badge: '07 / 07 · BOOT MANAGER',
+    msg: 'PK-XP Boot Manager — quick jump to either portfolio.',
+    run: () => {
+      clearRadioTourFx();
+      openSpinner({ paused: true, keepZoom: true });
+    },
+  },
+];
+
+// Build 7 clickable chapter dots inside the progress track
+const chDotBtns = TOUR_CHAPTERS.map((ch, idx) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pk-ch-dot';
+  btn.title = ch.label;
+  btn.setAttribute('aria-label', `Jump to ${ch.label}`);
+  btn.style.setProperty('--x', ((ch.at / TOUR_TOTAL_MS) * 100).toFixed(2) + '%');
+  btn.addEventListener('click', (e) => { e.stopPropagation(); jumpTourChapter(idx); });
+  chDotsWrap.append(btn);
+  return btn;
+});
+
+function syncChapterDots(activeCh) {
+  chDotBtns.forEach((b, i) => b.classList.toggle('active', i === activeCh));
+}
+function setTourCaption(badge, msg, live = false, chIdx = 0) {
+  tourStepEl.textContent = badge;
+  tourStepEl.classList.toggle('live', !!live);
+  syncChapterDots(chIdx);
+  clearTimeout(tourFadeTimer);
+  tourMsgEl.classList.add('fade');
+  tourFadeTimer = setTimeout(() => {
+    tourMsgEl.textContent = msg;
+    tourMsgEl.classList.remove('fade');
+  }, 130);
+}
+function jumpTourChapter(idx) {
+  if (!tourActive) return;
+  const ch = TOUR_CHAPTERS[idx];
+  if (!ch) return;
+  if (matrixBurstOn) { sendBridge('terminal', { cmd: 'matrix' }); matrixBurstOn = false; }
+  tourElapsed = ch.at;
+  const cueIdx = TOUR_CUES.findIndex((c) => c.at === ch.at);
+  tourLastCue = cueIdx;
+  if (cueIdx >= 0) {
+    const c = TOUR_CUES[cueIdx];
+    setTourCaption(c.badge, c.msg, c.live, c.ch);
+    try { c.run(); } catch (_) { /* resilient */ }
+  }
+  tourProgEl.style.width = Math.min(100, (tourElapsed / TOUR_TOTAL_MS) * 100) + '%';
+}
+function toggleTourPause() {
+  if (!tourActive) return;
+  tourPaused = !tourPaused;
+  tourPauseBtn.textContent = tourPaused ? 'Resume' : 'Pause';
+}
+function closeTourEnd() {
+  tourEndVeil.classList.remove('on');
+}
+function stopTour(msg, showEndCard = false) {
+  if (!tourActive) return;
+  tourActive = false;
+  tourPaused = false;
+  clearInterval(tourTimer); tourTimer = 0;
+  clearTimeout(tourFadeTimer);
+  if (matrixBurstOn) { sendBridge('terminal', { cmd: 'matrix' }); matrixBurstOn = false; }
+  tourLower.classList.remove('on');
+  tourStepEl.classList.remove('live');
+  clearRadioTourFx();
+  document.body.classList.remove('pk-tour-on');
+  tourHud.classList.remove('on');
+  tourProgEl.style.width = '0%';
+  if (showEndCard) tourEndVeil.classList.add('on');
+  else if (msg) toast(msg);
+}
+function startTour() {
+  if (tourActive) return;
+  tourActive = true;
+  tourPaused = false;
+  tourElapsed = 0;
+  tourLastCue = -1;
+  clearInterval(tourTimer);
+  closeTourEnd(); closeSpinner(); closeLane(); closeArt(); setHover(null);
+  if (siteReady && iframe) {
+    try { iframe.contentWindow.postMessage({ kz: 'close-balloon' }, location.origin); } catch (_) {}
+  }
+  // Crisp 0.45s CRT horizontal beam power-on flash
+  crtFlash.classList.remove('play');
+  void crtFlash.offsetWidth;
+  crtFlash.classList.add('play');
+  document.body.classList.add('pk-tour-on');
+  tourPauseBtn.textContent = 'Pause';
+  tourProgEl.style.width = '0%';
+  tourHud.classList.add('on');
+
+  const tick = () => {
+    if (!tourActive || tourPaused) return;
+    for (let i = tourLastCue + 1; i < TOUR_CUES.length; i++) {
+      if (tourElapsed >= TOUR_CUES[i].at) {
+        tourLastCue = i;
+        const c = TOUR_CUES[i];
+        setTourCaption(c.badge, c.msg, c.live, c.ch);
+        try { c.run(); } catch (_) { /* keep tour resilient */ }
+      }
+    }
+    tourProgEl.style.width = Math.min(100, (tourElapsed / TOUR_TOTAL_MS) * 100) + '%';
+    if (tourElapsed >= TOUR_TOTAL_MS) {
+      closeSpinner();
+      stopTour('', true);
+      return;
+    }
+    tourElapsed += 100;
+  };
+  tick();
+  tourTimer = setInterval(tick, 100);
+}
+document.getElementById('pk-end-x').addEventListener('click', (e) => { e.stopPropagation(); closeTourEnd(); });
+document.getElementById('pk-end-room').addEventListener('click', (e) => { e.stopPropagation(); closeTourEnd(); });
+document.getElementById('pk-end-asst').addEventListener('click', (e) => {
+  e.stopPropagation(); closeTourEnd();
+  if (!zoomed && !zoom) enter(true, { id: 'assistant' });
+  else sendBridge('assistant');
+});
+document.getElementById('pk-end-boot').addEventListener('click', (e) => { e.stopPropagation(); closeTourEnd(); openSpinner(); });
+tourEndVeil.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === tourEndVeil) closeTourEnd(); });
+const fullDeskBtn = document.getElementById('pk-full-desk');
+if (fullDeskBtn) fullDeskBtn.addEventListener('click', (e) => {
+  if (tourActive) stopTour('');
+});
+if (tourBtn) tourBtn.addEventListener('click', (e) => { e.stopPropagation(); startTour(); });
+if (tourPauseBtn) tourPauseBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleTourPause(); });
+if (tourExitBtn) tourExitBtn.addEventListener('click', (e) => { e.stopPropagation(); stopTour('Tour exited — explore freely or press ▶ Tour anytime.'); });
+addEventListener('pointerdown', (e) => {
+  if (!tourActive) return;
+  if (e.target && e.target.closest && e.target.closest('#pk-tour-btn, #pk-tour-hud')) return;
+  stopTour('Tour paused — you have control.');
+}, true);
+if (params.get('demo') === '1') {
+  setTimeout(() => { if (!tourActive) startTour(); }, 900);
+}
+
+// ---------------------------------------------------------------- Ctrl+K / Cmd+K Retro Quick Launcher
+const cmdkVeil = document.getElementById('pk-cmdk-veil');
+const ckInput = document.getElementById('ck-input');
+const ckList = document.getElementById('ck-list');
+const settleFlash = document.getElementById('pk-settle-flash');
+let ckItems = [], ckFiltered = [], ckIdx = 0;
+
+function launchDeskApp(id, args) {
+  closeCmdK();
+  if (!zoomed && !zoom) enter(true, { id, args });
+  else sendBridge(id, args);
+}
+async function buildCmdKItems() {
+  const base = [
+    { label: 'PK Assistant', tag: 'App', run: () => launchDeskApp('assistant') },
+    { label: 'My Projects', tag: 'App', run: () => launchDeskApp('projects') },
+    { label: 'My Resume', tag: 'App', run: () => launchDeskApp('resume') },
+    { label: 'My Music', tag: 'App', run: () => launchDeskApp('music') },
+    { label: 'Command Prompt', tag: 'App', run: () => launchDeskApp('terminal') },
+    { label: 'Command Guide', tag: 'App', run: () => launchDeskApp('guide') },
+    { label: 'Contact Me', tag: 'App', run: () => launchDeskApp('contact') },
+    { label: 'Notepad (Welcome.txt)', tag: 'App', run: () => launchDeskApp('notepad', { file: 'Welcome.txt' }) },
+    { label: 'Recycle Bin', tag: 'App', run: () => launchDeskApp('recycle') },
+    { label: 'Start 7-Act Tour', tag: 'Room', run: () => { closeCmdK(); startTour(); } },
+    { label: 'Open Boot Menu (NTLDR)', tag: 'Room', run: () => { closeCmdK(); openSpinner(); } },
+    { label: 'Fullscreen XP Login', tag: 'Room', run: () => { closeCmdK(); location.href = '/?v=24'; } },
+    { label: 'Toggle FM Radio', tag: 'Room', run: () => { closeCmdK(); radio.toggle(); } },
+  ];
+  try {
+    const site = await siteP;
+    for (const p of (site.projects || []).filter((x) => x.visible !== false)) {
+      base.push({ label: p.title, tag: 'Project', run: () => launchDeskApp('project:' + p.id) });
+    }
+  } catch (_) { /* ignore */ }
+  ckItems = base;
+}
+function renderCmdK() {
+  const q = ckInput.value.trim().toLowerCase();
+  ckFiltered = q
+    ? ckItems.filter((it) => (it.label + ' ' + it.tag).toLowerCase().includes(q))
+    : ckItems;
+  if (ckIdx >= ckFiltered.length) ckIdx = 0;
+  ckList.textContent = '';
+  if (!ckFiltered.length) {
+    const emp = document.createElement('div');
+    emp.className = 'ck-empty'; emp.textContent = `No matches for "${ckInput.value.trim()}"`;
+    ckList.append(emp);
+    return;
+  }
+  ckFiltered.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.role = 'option';
+    b.className = 'ck-item' + (i === ckIdx ? ' active' : '');
+    b.setAttribute('aria-selected', String(i === ckIdx));
+    const lbl = document.createElement('span'); lbl.textContent = it.label;
+    const tag = document.createElement('span'); tag.className = 'ck-tag'; tag.textContent = it.tag;
+    b.append(lbl, tag);
+    b.addEventListener('click', (e) => { e.stopPropagation(); it.run(); });
+    ckList.append(b);
+  });
+  const act = ckList.querySelector('.ck-item.active');
+  if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+}
+async function openCmdK() {
+  if (!ckItems.length) await buildCmdKItems();
+  closeLane(); closeArt(); closeSpinner(); closeTourEnd();
+  ckInput.value = ''; ckIdx = 0;
+  renderCmdK();
+  cmdkVeil.classList.add('on');
+  setTimeout(() => ckInput.focus({ preventScroll: true }), 10);
+}
+function closeCmdK() { cmdkVeil.classList.remove('on'); }
+ckInput.addEventListener('input', () => { ckIdx = 0; renderCmdK(); });
+ckInput.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (ckFiltered.length) { ckIdx = (ckIdx + 1) % ckFiltered.length; renderCmdK(); } }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (ckFiltered.length) { ckIdx = (ckIdx - 1 + ckFiltered.length) % ckFiltered.length; renderCmdK(); } }
+  else if (e.key === 'Enter') { e.preventDefault(); if (ckFiltered[ckIdx]) ckFiltered[ckIdx].run(); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeCmdK(); }
+});
+cmdkVeil.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === cmdkVeil) closeCmdK(); });
+addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (cmdkVeil.classList.contains('on')) closeCmdK(); else openCmdK();
+  }
+});
 
 // ---------------------------------------------------------------- who came by (no cookies, no IP kept): shown on the admin page
 const sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -818,11 +1314,17 @@ function frame(now) {
         zoomed = true; document.body.classList.add('zoomed'); document.body.style.cursor = 'default';
         camera.up.copy(UP); setFov(zoom_fov); camera.position.copy(zoom_to); camera.lookAt(screenCenter); camera.updateMatrixWorld(); placeCrt();
         document.body.classList.toggle('small', Math.min(innerWidth, innerHeight) < 620);
+        if (settleFlash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          settleFlash.classList.remove('fire'); void settleFlash.offsetWidth; settleFlash.classList.add('fire');
+        }
         reveal();
       } else { camera.up.copy(camUp); setFov(roomFov()); }
     }
   } else if (!zoomed) {
-    par.set(Math.sin(t * 0.21) * 0.010 + mouse.x * 0.028, Math.sin(t * 0.17 + 1.3) * 0.007 + mouse.y * 0.016, 0);
+    const tx = Math.sin(t * 0.21) * 0.010 + mouse.x * 0.032;
+    const ty = Math.sin(t * 0.17 + 1.3) * 0.007 + mouse.y * 0.018;
+    const k = Math.min(1, dt * 3.8);
+    par.x += (tx - par.x) * k; par.y += (ty - par.y) * k; par.z = 0;
     camera.position.copy(camPos0).add(par); camera.lookAt(lookTarget);
   }
   const live = zoomed && !zoom && crt.classList.contains('on');

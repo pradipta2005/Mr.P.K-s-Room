@@ -1,7 +1,7 @@
 // Site JSON: /api/site (Vercel Blob in production) with the static snapshot as the fallback.
 let promise = null;
 const API = new URL('../api/site', import.meta.url).href;
-const SNAPSHOT = new URL('../data/site.json', import.meta.url).href;
+const SNAPSHOT = new URL('../data/site.json?v=26', import.meta.url).href;
 
 async function load() {
   try {

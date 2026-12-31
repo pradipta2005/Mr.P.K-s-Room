@@ -1,6 +1,6 @@
-// Kayzee XP shell (core): boot -> login -> desktop, taskbar, Start menu, tray, context menus, balloon tips,
+// PK XP shell (core): boot -> login -> desktop, taskbar, Start menu, tray, context menus, balloon tips,
 // and the small programs core owns (Welcome dialog, Games folder, error box, Display Properties).
-import { APPS } from './apps/index.js';
+import { APPS } from './apps/index.js?v=24';
 import { iconCanvas } from './lib/icons.js';
 import { paintLogo, paintAvatar } from './lib/boot.js';
 
@@ -14,7 +14,8 @@ const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) 
 
 const NAMES = {
   about: 'About Me', resume: 'My Resume', projects: 'My Projects', music: 'My Music', contact: 'Contact Me',
-  games: 'Games', recycle: 'Recycle Bin', notepad: 'Notepad', paint: 'Paint', browser: 'Kayzee Explorer',
+  games: 'Games', recycle: 'Recycle Bin', notepad: 'Notepad', paint: 'Paint', browser: 'PK Explorer',
+  terminal: 'Command Prompt', assistant: 'PK Assistant', guide: 'Command Guide',
   media: 'Media Player', mines: 'Mines', solitaire: 'Solitaire', pinball: 'Pinball',
 };
 
@@ -25,15 +26,15 @@ export function createShell(stage, wm) {
 
   // ================================================================== core programs
   wm.register({
-    id: 'welcome', title: 'Welcome to Kayzee XP', icon: 'about', size: 'auto', position: 'hero', dialog: true,
+    id: 'welcome', title: 'Welcome to PK XP', icon: 'about', size: 'auto', position: 'hero', dialog: true,
     resizable: false, maximizable: true, single: true,
     mount(root, ctx) {
       root.innerHTML = `<div class="body">
         <div class="msg">
           <span class="bigicon"></span>
           <div class="msgtext">
-            <p class="lead">Hi, I'm Kshitiz — PR, content &amp; brand storytelling.<br>Want to see my résumé?</p>
-            <p class="role"><b>Kshitiz Mittal</b> ("Kayzee")<br>PR &amp; Communications · Content &amp; Social Media · Brand Storytelling</p>
+            <p class="lead">Hi, I'm Pradipta — Data, AI &amp; Engineering.<br>Want to see my résumé?</p>
+            <p class="role"><b>Pradipta Khan</b><br>Data · AI · Engineering · Be Happy &amp; Kind</p>
           </div>
         </div>
         <div class="row">
@@ -62,7 +63,7 @@ export function createShell(stage, wm) {
   });
 
   wm.register({
-    id: 'error', title: 'Kayzee XP', icon: 'error', size: 'auto', width: 430, dialog: true, resizable: false,
+    id: 'error', title: 'PK XP', icon: 'error', size: 'auto', width: 430, dialog: true, resizable: false,
     noMaximize: true, noMinimize: true, single: false,
     mount(root, ctx) {
       const a = ctx.args || {};
@@ -76,36 +77,87 @@ export function createShell(stage, wm) {
     },
   });
 
+  // Harmless nostalgic Windows XP Blue Screen of Death parody
+  function triggerBSOD() {
+    let scr = document.getElementById('pk-bsod');
+    if (scr) scr.remove();
+    scr = document.createElement('div');
+    scr.id = 'pk-bsod';
+    scr.setAttribute('role', 'alertdialog');
+    scr.setAttribute('aria-label', 'Blue Screen of Death parody');
+    scr.innerHTML = `<div class="bsod-inner">
+      <p>A problem has been detected and PK XP has been paused to prevent running out of chai.</p>
+      <p class="bsod-code">ERROR_LATE_NIGHT_COFFEE_EMPTY — Be Happy &amp; Kind</p>
+      <p>If this is the first time you've seen this Stop error screen, take a short walk and breathe in a box. If it appears again, definitely refill your mug.</p>
+      <p>Technical information:<br>*** STOP: 0x0000CHAI (0x2026GATE, 0x000000PK, 0xBEHAPPY, 0xANDKIND)</p>
+      <p class="bsod-dismiss">Press <b>Esc</b> or click anywhere to return to PK XP.</p>
+    </div>`;
+    const dismiss = () => {
+      scr.remove();
+      removeEventListener('keydown', onKey, true);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); dismiss(); } };
+    scr.addEventListener('click', dismiss);
+    addEventListener('keydown', onKey, true);
+    document.body.appendChild(scr);
+  }
+  window.pkTriggerBSOD = triggerBSOD;
+  window.pkRun = runCommand;
+  window.pkRadio = (action, station) => {
+    if (framed) {
+      tellParent({ kz: 'radio', action, station });
+      balloon('Room FM Radio', action === 'play' && station ? `Tuning boombox to ${station.toUpperCase()} FM.` : 'Toggled the 3D Room Boombox Radio.');
+    } else {
+      balloon('Room FM Radio', 'Open the 3D Room (/room) to tune the boombox, or use My Music here!', () => openApp('music'));
+    }
+  };
+
   // Run box: type a program name, or one of a few secrets
   function runCommand(raw) {
     const x = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
     if (!x) return false;
-    const alias = { cv: 'resume', 'my resume': 'resume', work: 'projects', portfolio: 'projects', 'my projects': 'projects', spotify: 'music', play: 'games',
-                    email: 'contact', mail: 'contact', sign: 'guestbook', me: 'about', kayzee: 'about', bin: 'recycle', draw: 'paint', notes: 'notepad' };
+    const ext = {
+      github: 'https://github.com/pradipta2005',
+      linkedin: 'https://www.linkedin.com/in/pradipta-khan',
+      portfolio: 'https://pradiptakhan.engineer',
+    };
+    if (ext[x]) { window.open(ext[x], '_blank', 'noopener,noreferrer'); return true; }
+    if (x === 'radio') { window.pkRadio('toggle'); return true; }
+    if (x === 'matrix') { openApp('terminal', { cmd: 'matrix' }); return true; }
+    if (x === 'bsod') { triggerBSOD(); return true; }
+    if (x === 'calc') { balloon('Calculator', 'Tip: Python in Command Prompt beats calc.exe every time. Try "cmd"!'); return true; }
+    const alias = {
+      cv: 'resume', 'my resume': 'resume', work: 'projects', 'my projects': 'projects',
+      wmplayer: 'music', play: 'games', email: 'contact', mail: 'contact',
+      cmd: 'terminal', sign: 'guestbook', me: 'about',
+      pk: 'assistant', agent: 'assistant', pradipta: 'about',
+      bin: 'recycle', draw: 'paint', notes: 'notepad',
+    };
     const id = alias[x] || x;
-    if (x === 'hire' || x === 'hire me' || x === 'hire kayzee') { openApp('contact'); setTimeout(() => balloon('Excellent choice', 'The form is open. Say hello.'), 500); return true; }
+    if (x === 'hire' || x === 'hire me' || x === 'hire pradipta' || x === 'hire pk') { openApp('contact'); setTimeout(() => balloon('Excellent choice', 'The form is open. Say hello.'), 500); return true; }
     if (APPS.includes(id) || GAMES.some((g) => g.id === id) || id === 'games' || id === 'welcome') { if (id !== 'browser' && id !== 'media') { openApp(id); return true; } }
-    if (x === 'help' || x === '?') { balloon('Things to try', 'hire · cv · work · games · music · guestbook · coffee · night · sunset · day · time · sudo'); return true; }
-    if (x === 'coffee') { balloon('Coffee', "Brewing… out of beans. Type 'hire' and I will buy my own."); return true; }
-    if (x === 'hello' || x === 'hi' || x === 'hey') { balloon('Hello!', 'Thanks for looking around. The guestbook is in the Start menu.'); return true; }
-    if (x === 'time' || x === 'date') { balloon('Right now', new Date().toLocaleString([], { weekday: 'long', hour: '2-digit', minute: '2-digit' }) + '. A fine time to schedule an interview.'); return true; }
+    if (x === 'help' || x === '?' || x === 'guide') { openApp('guide'); return true; }
+    if (x === 'coffee') { balloon('Coffee', "Brewing… out of beans. Type 'bsod' if it gets critical."); return true; }
+    if (x === 'hello' || x === 'hi' || x === 'hey') { balloon('Hello!', 'Thanks for looking around. Be Happy & Kind.'); return true; }
+    if (x === 'time' || x === 'date') { balloon('Right now', new Date().toLocaleString([], { weekday: 'long', hour: '2-digit', minute: '2-digit' }) + '. Be Happy & Kind.'); return true; }
     if (x === 'day' || x === 'sunset' || x === 'night') { stage.setTimeOfDay(x); return true; }
-    if (x.startsWith('sudo')) { wm.showError('Access is denied.', 'Nice try. Only Kayzee has admin rights here.'); return true; }
+    if (x.startsWith('sudo')) { wm.showError('Access is denied.', 'Nice try. Only Pradipta has admin rights here.'); return true; }
     if (x === 'logoff' || x === 'log off') { logOff(); return true; }
     if (x === 'shutdown' || x === 'exit') { turnOff(); return true; }
-    wm.showError(`Kayzee XP cannot find '${raw.trim().slice(0, 40)}'. Make sure you typed the name correctly, and then try again.`, "Type 'help' to see what works.");
+    wm.showError(`Windows cannot find '${raw.trim().slice(0, 40)}'. Make sure you typed the name correctly, and then try again.`, "Try: music, radio, cmd, pk, resume, github, matrix, bsod.");
     return false;
   }
   wm.register({
     id: 'run', title: 'Run', icon: 'folder', size: 'auto', width: 380, dialog: true, resizable: false, noMaximize: true, noMinimize: true, single: true,
     mount(root, ctx) {
       root.innerHTML = `<div class="kz-dialog">
-        <div class="kz-dialog-msg"><span class="kz-dialog-ico"></span><div><p>Type the name of a program, a folder, or a secret, and Kayzee XP will open it for you.</p></div></div>
+        <div class="kz-dialog-msg"><span class="kz-dialog-ico"></span><div><p>Type the name of a program, a folder, or a secret, and PK XP will open it for you.</p></div></div>
         <form style="display:flex;gap:8px;align-items:center;margin-top:14px"><label for="kz-run-in">Open:</label><input id="kz-run-in" class="xp-input" style="flex:1;min-width:0" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="try: help"></form>
-        <div class="kz-dialog-btns" style="justify-content:flex-end"><button class="xp-btn default" type="button" data-a="ok">OK</button><button class="xp-btn" type="button" data-a="cancel">Cancel</button></div></div>`;
+        <div class="kz-dialog-btns" style="justify-content:space-between;align-items:center"><button class="xp-btn" type="button" data-a="guide" title="Open Command Guide">? Guide</button><span style="display:flex;gap:8px"><button class="xp-btn default" type="button" data-a="ok">OK</button><button class="xp-btn" type="button" data-a="cancel">Cancel</button></span></div></div>`;
       root.querySelector('.kz-dialog-ico').appendChild(iconCanvas('folder', 2, { shadow: true }));
       const input = root.querySelector('input');
       const go = () => { const v = input.value; if (!v.trim()) return; ctx.sound('click'); ctx.close(); runCommand(v); };
+      root.querySelector('[data-a=guide]').addEventListener('click', () => { ctx.sound('click'); ctx.close(); openApp('guide', { tab: 'run' }); });
       root.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); go(); });
       root.querySelector('[data-a=ok]').addEventListener('click', go);
       root.querySelector('[data-a=cancel]').addEventListener('click', () => ctx.close());
@@ -119,7 +171,13 @@ export function createShell(stage, wm) {
     addEventListener('keydown', (e) => {
       if (!desktopOn || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable) { buf = []; return; }
       buf.push(e.key.length === 1 ? e.key.toLowerCase() : e.key); buf = buf.slice(-CODE.length);
-      if (CODE.every((k, i) => buf[i] === k)) { buf = []; S.play('ding'); balloon('Cheat enabled', 'Recruiter mode: résumé opened, coffee refilled.', () => openApp('contact')); openApp('resume'); }
+      if (CODE.every((k, i) => buf[i] === k)) {
+        buf = [];
+        S.play('ding');
+        bar.classList.add('pk-sparkle');
+        setTimeout(() => bar.classList.remove('pk-sparkle'), 2400);
+        balloon('Achievement unlocked', 'Late-Night Coder ☕ — Be Happy & Kind', () => openApp('assistant'));
+      }
     });
   }
 
@@ -284,12 +342,14 @@ export function createShell(stage, wm) {
       <button class="tico" type="button" data-t="tod" aria-label="Time of day"></button>
       <button class="tico" type="button" data-t="fx" aria-label="Visual effects"></button>
       <button class="tico" type="button" data-t="net" aria-label="Network"></button>
+      <button class="tico" type="button" data-t="assistant" aria-label="PK Assistant"></button>
       <button class="tico" type="button" data-t="vol" aria-label="Volume"></button>
       <span class="clock" tabindex="0"></span>
     </div>`;
   bar.querySelector('.sicon').appendChild(iconCanvas('sun', 2, { shadow: true }));
   const trayIcon = (k, key) => bar.querySelector(`[data-t="${k}"]`).appendChild(iconCanvas(key, 2, { shadow: false }));
-  trayIcon('fx', 'fx'); trayIcon('net', 'net'); trayIcon('vol', 'speaker');
+  trayIcon('fx', 'fx'); trayIcon('net', 'net'); trayIcon('assistant', 'about'); trayIcon('vol', 'speaker');
+  bar.querySelector('[data-t="assistant"]').addEventListener('click', () => openApp('assistant'));
   const tasks = bar.querySelector('.tasks');
   const taskBtns = new Map();
   function syncTask(win) {
@@ -332,15 +392,41 @@ export function createShell(stage, wm) {
   wm.on('focus', syncAll); wm.on('title', syncTask); wm.on('state', syncAll);
   wm.setTaskRect((win) => { const b = taskBtns.get(win); return b ? b.getBoundingClientRect() : null; });
 
-  // clock
+  // clock + live session uptime
+  const bootTs = Date.now();
+  const fmtUptime = () => {
+    const s = Math.max(0, Math.floor((Date.now() - bootTs) / 1000));
+    const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  };
+  const timeGreet = () => {
+    const hr = new Date().getHours();
+    if (hr < 5 || hr >= 22) return 'Late-Night Desk';
+    if (hr < 12) return 'Good morning';
+    if (hr < 17) return 'Good afternoon';
+    return 'Good evening';
+  };
   const clock = bar.querySelector('.clock');
   const tickClock = () => {
     const d = new Date();
     clock.textContent = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    clock.title = d.toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    setTimeout(tickClock, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 20);
+    clock.title = `${d.toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · PK-XP uptime: ${fmtUptime()} · Be Happy & Kind`;
+    setTimeout(tickClock, 1000);
   };
   tickClock();
+  clock.addEventListener('dblclick', () => {
+    S.play('ding');
+    balloon(`${timeGreet()} — PK XP`, `It's ${clock.textContent} in Howrah · PK-XP uptime: ${fmtUptime()} · Be Happy & Kind.`);
+  });
+  addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (framed) tellParent({ kz: 'cmdk' });
+      else openApp('run');
+    }
+  });
 
   // ================================================================== tray: popovers + tooltips
   const popups = new Set();
@@ -417,10 +503,11 @@ export function createShell(stage, wm) {
     const hide = () => { clearTimeout(tipT); tipEl && tipEl.remove(); tipEl = null; };
     target.addEventListener('pointerleave', hide); target.addEventListener('pointerdown', hide);
   }
-  tip(bar.querySelector('[data-t="net"]'), 'Kayzee Net is connected\nSpeed: 56 kbps of pure nostalgia\nSignal: excellent, weather permitting');
+  tip(bar.querySelector('[data-t="net"]'), 'PK Net is connected\nSpeed: 56 kbps of pure nostalgia\nSignal: Be Happy & Kind');
   tip(volBtn, () => (S.isMuted() ? 'Volume: muted' : `Volume: ${Math.round(S.getVolume() * 100)}%`));
   tip(fxBtn, 'Visual effects: film grain and CRT scan lines');
   tip(todBtn, () => `Time of day: ${TOD_NAME[stage.getTimeOfDay()] || 'Day'}`);
+  tip(bar.querySelector('[data-t="assistant"]'), 'PK Assistant — Ask about projects, skills, or radio');
   tip(clock, () => clock.title);
   bar.querySelector('[data-t="net"]').addEventListener('click', () => S.play('ding'));
 
@@ -431,7 +518,7 @@ export function createShell(stage, wm) {
     const el = h('div', 'kz-menu kz-start');
     el.setAttribute('role', 'menu');
     el.innerHTML = `
-      <div class="sm-head"><span class="sm-pic"></span><span class="sm-name">Kshitiz Mittal</span></div>
+      <div class="sm-head"><span class="sm-pic"></span><span class="sm-name">Pradipta Khan</span></div>
       <div class="sm-cols">
         <div class="sm-left"></div>
         <div class="sm-right"></div>
@@ -453,10 +540,10 @@ export function createShell(stage, wm) {
       parent.appendChild(b);
       return b;
     };
-    item(left, 'projects', 'My Projects', 'Campaigns, shoots and brands', true);
+    item(left, 'projects', 'My Projects', 'Data, AI and cloud builds', true);
     item(left, 'resume', 'My Resume', 'Experience, skills, education', true);
     item(left, 'contact', 'Contact Me', 'Send me a message', true);
-    item(left, 'music', 'My Music', 'What I play while I edit', true);
+    item(left, 'music', 'My Music', 'What I play while I build', true);
     item(right, 'about', 'About Me');
     const g = item(right, 'games', 'Games');
     g.classList.add('has-sub');
@@ -475,6 +562,9 @@ export function createShell(stage, wm) {
     item(right, 'notepad', 'Notepad');
     item(right, 'guestbook', 'Guestbook', undefined, false, 'notepad');
     right.appendChild(h('div', 'sm-sep'));
+    item(right, 'assistant', 'PK Assistant', undefined, false, 'about');
+    item(right, 'terminal', 'Command Prompt', undefined, false, 'folder');
+    item(right, 'guide', 'Command Guide', undefined, false, 'about');
     item(right, 'recycle', 'Recycle Bin');
     item(right, 'run', 'Run...', undefined, false, 'folder');
     right.querySelectorAll('.sm-item:not(.has-sub)').forEach((b) => b.addEventListener('pointerenter', () => closeMenus(0)));
@@ -508,6 +598,10 @@ export function createShell(stage, wm) {
     if (refocus) startBtn.focus({ preventScroll: true });
   }
   startBtn.addEventListener('click', () => (startOpen ? closeStart() : openStart()));
+  startBtn.addEventListener('dblclick', () => {
+    S.play('ding');
+    balloon('PK XP Easter Egg', 'Still up building cool things? Be Happy & Kind ☕');
+  });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.ctrlKey && desktopOn) { e.preventDefault(); startOpen ? closeStart() : openStart(); } });
 
   // when the site runs on the CRT in the room page (same origin), tell the room what happens and take its requests
@@ -530,7 +624,10 @@ export function createShell(stage, wm) {
   }
   addEventListener('message', (e) => {
     const d = e.data;
-    if (e.origin !== location.origin || !d || d.kz !== 'open' || typeof d.id !== 'string' || !desktopOn) return;
+    if (e.origin !== location.origin || !d || typeof d !== 'object') return;
+    if (d.kz === 'zoom-landed') { showWelcomeBalloon(); return; }
+    if (d.kz === 'close-balloon') { closeBalloon(); return; }
+    if (d.kz !== 'open' || typeof d.id !== 'string' || !desktopOn) return;
     if (d.id === 'browser' && d.args && typeof d.args.projectId === 'string') { openProjectById(d.args.projectId.slice(0, 80)); return; }
     if (!APPS.includes(d.id) && !['games', 'welcome'].includes(d.id)) return;
     openApp(d.id, d.args || undefined);
@@ -556,23 +653,34 @@ export function createShell(stage, wm) {
   };
 
   // ================================================================== balloon tip
-  let balloonEl = null, balloonT = 0;
-  function closeBalloon() { clearTimeout(balloonT); if (balloonEl) { balloonEl.remove(); balloonEl = null; } }
-  function balloon(title, text, onClick) {
-    closeBalloon();
+  let balloonEl = null, balloonT = 0, balloonFadeT = 0;
+  function closeBalloon(fade = false) {
+    clearTimeout(balloonT); clearTimeout(balloonFadeT);
+    const el = balloonEl;
+    if (!el) return;
+    balloonEl = null;
+    if (!fade) { el.remove(); return; }
+    el.style.transition = 'opacity .35s ease, transform .35s ease';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(4px)';
+    balloonFadeT = setTimeout(() => el.remove(), 380);
+  }
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && balloonEl) closeBalloon(false); });
+  function balloon(title, text, onClick, ms = 10000) {
+    closeBalloon(false);
     const el = h('div', 'kz-balloon'); el.setAttribute('role', 'status');
     const head = h('div', 'bl-head'); const ic = h('span', 'bl-ico'); ic.appendChild(iconCanvas('info', 1, { shadow: false }));
     const x = h('button', 'bl-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
     head.append(ic, h('b', null, title), x);
     el.append(head, h('div', 'bl-text', text));
-    x.addEventListener('click', (e) => { e.stopPropagation(); closeBalloon(); });
-    el.addEventListener('click', () => { closeBalloon(); onClick && onClick(); });
+    x.addEventListener('click', (e) => { e.stopPropagation(); closeBalloon(false); });
+    el.addEventListener('click', () => { closeBalloon(false); onClick && onClick(); });
     document.body.appendChild(el);
     const tray = bar.querySelector('.tray').getBoundingClientRect();
     el.style.right = Math.max(6, Math.round(innerWidth - (tray.left + 60))) + 'px';
     balloonEl = el;
     S.play('balloon');
-    balloonT = setTimeout(closeBalloon, 12000);
+    if (ms > 0) balloonT = setTimeout(() => closeBalloon(true), ms);
   }
 
   // ================================================================== screens: boot / login / shutdown / direct
@@ -662,29 +770,19 @@ export function createShell(stage, wm) {
       off.onclick = () => { tile.removeEventListener('click', go); turnOff(true); };
     });
   }
-  let balloonShown = false, featuredShown = false;
+  let balloonShown = false;
+  function showWelcomeBalloon() {
+    if (balloonShown || !desktopOn) return;
+    balloonShown = true;
+    balloon(`${timeGreet()} · PK XP`, mobile ? 'Tap My Resume twice to see my CV. Press Ctrl+K for quick launch.' : 'Double-click My Resume to see my CV. Press Ctrl+K anytime.', () => openApp('resume'), 10000);
+  }
   function enterDesktop({ deep } = {}) {
     desktopOn = true;
     bar.classList.add('on');
     document.documentElement.classList.add('kz-desktop');
-    if (!deep) {
-      const welcome = () => { if (desktopOn && store.get('kz.welcome', '1') !== '0' && !wm.list().some((w) => w.id === 'welcome')) wm.openInternal('welcome', { silent: true }); };
-      // A project chosen on the admin page ("When the computer starts") opens by itself the first time the desktop
-      // appears, so a visitor has something to watch straight away. With none chosen, the Welcome window shows as before.
-      Promise.resolve(stage.site()).then((site) => {
-        if (!desktopOn) return;
-        const id = site && site.settings && site.settings.featured;
-        const p = id && !featuredShown && ((site.projects || []).find((x) => x && x.id === id && x.visible !== false));
-        // placed right of My Projects and below My Resume, so both icons stay in view beside it
-        if (p) { featuredShown = true; openProjectById(id, mobile ? {} : { rect: { x: Math.round(stage.view.w * 0.265), y: Math.round(stage.view.h * 0.318) } }, { large: true }); } else welcome();
-      }).catch(welcome);
-    }
-    if (!deep && !balloonShown) {
-      balloonShown = true;
-      setTimeout(() => {
-        if (!desktopOn) return;
-        balloon('Welcome to Kayzee XP', mobile ? 'Tap My Resume twice to see my CV.' : 'Double-click My Resume to see my CV.', () => openApp('resume'));
-      }, 1600);
+    // Inside /room, wait until the camera actually lands on the CRT (zoom-landed message) so the timer never burns mid-zoom
+    if (!deep && !balloonShown && !framed) {
+      setTimeout(showWelcomeBalloon, 900);
     }
   }
   function leaveDesktop() {
@@ -709,7 +807,7 @@ export function createShell(stage, wm) {
     let scr = document.getElementById('kz-off');
     if (!scr) {
       scr = h('div', 'kz-screen'); scr.id = 'kz-off';
-      scr.innerHTML = `<div class="off-saving"><div class="kz-logo small"></div><div class="wordmark"><span class="wm-name">Kayzee</span><span class="wm-xp">xp</span></div><p>Kayzee XP is shutting down…</p></div>
+      scr.innerHTML = `<div class="off-saving"><div class="kz-logo small"></div><div class="wordmark"><span class="wm-name">PK</span><span class="wm-xp">xp</span></div><p>PK XP is shutting down…</p></div>
         <div class="off-safe"><p>It's now safe to close this tab.</p><button class="xp-btn" type="button">Restart</button></div>`;
       document.body.appendChild(scr);
       paintLogo(scr.querySelector('.kz-logo'), 4);
@@ -753,7 +851,7 @@ export function createShell(stage, wm) {
         tellParent({ kz: 'ready' });
         if (target) {
           if (target.project) openProjectById(target.project, {}, { large: true });      // a video project opens in Media Player, not as a web page
-          else if (!APPS.includes(target.id) && !['games', 'welcome', 'display', 'run'].includes(target.id)) wm.showError(`Kayzee XP cannot find '${target.id}'. Make sure you typed the name correctly, and then try again.`, 'Check the link you followed.');
+          else if (!APPS.includes(target.id) && !['games', 'welcome', 'display', 'run'].includes(target.id)) wm.showError(`PK XP cannot find '${target.id}'. Make sure you typed the name correctly, and then try again.`, 'Check the link you followed.');
           else openApp(target.id, target.args);
         }
         return;

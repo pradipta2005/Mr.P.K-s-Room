@@ -1,25 +1,58 @@
-// Kayzee Explorer: a period web browser that shows project pages in an iframe behind a fake address.
-// The real embed URL is never shown in the UI: the address bar and status bar only ever show kayzee.xp URLs.
+// PK Explorer: a period web browser that shows project cards & safe previews behind www.pk.xp URLs.
+// Domains that block iframes (such as github.com) are never embedded; they render as clean in-app project cards.
 import {
   h, setupRoot, menubar, toolbar, statusbar, addressbar, msgbox, popupMenu, iconSVG,
   embedSrc, fakeUrl, visibleProjects, detectType, openProject, thumbEl,
 } from './projects.kit.js';
 
-const HOME_URL = 'http://www.kayzee.xp/';
+const HOME_URL = 'http://www.pk.xp/';
 const LOAD_TIMEOUT = 15000;
+
+// Hosts known to send X-Frame-Options / CSP frame-ancestors blocking iframes
+const NO_FRAME_RE = /(^|\.)(github\.com|gist\.github\.com|gitlab\.com|bitbucket\.org|linkedin\.com|x\.com|twitter\.com|streamlit\.app|onrender\.com|huggingface\.co)$/i;
+
+function canEmbedUrl(raw) {
+  if (!raw) return false;
+  try {
+    const u = new URL(raw);
+    if (!/^https?:$/i.test(u.protocol)) return false;
+    return !NO_FRAME_RE.test(u.hostname);
+  } catch (_) {
+    return false;
+  }
+}
+
+function isGithubUrl(raw) {
+  if (!raw) return false;
+  try {
+    return /(^|\.)github\.com$/i.test(new URL(raw).hostname);
+  } catch (_) {
+    return false;
+  }
+}
+
+function extractTags(p) {
+  if (Array.isArray(p.tags) && p.tags.length) return p.tags;
+  const desc = String(p.description || '');
+  const m = desc.match(/\(([^()]{4,90})\)\s*\.?$/);
+  if (m && m[1].includes(',')) {
+    return m[1].split(',').map((t) => t.trim()).filter((t) => t && t.length <= 28);
+  }
+  return [];
+}
 
 function parseAddress(raw, projects) {
   let s = String(raw || '').trim().toLowerCase();
   s = s.replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
-  if (s === 'kayzee.xp' || s === 'kayzee.xp/projects' || s === 'kayzee.xp/index.html' || s === 'home' || s === 'about:home') return { kind: 'home' };
-  const m = s.match(/^kayzee\.xp\/projects\/([a-z0-9._-]+)$/);
+  if (s === 'pk.xp' || s === 'pk.xp/projects' || s === 'pk.xp/index.html' || s === 'home' || s === 'about:home') return { kind: 'home' };
+  const m = s.match(/^pk\.xp\/projects\/([a-z0-9._-]+)$/);
   if (m && projects.some((p) => p.id === m[1])) return { kind: 'project', id: m[1] };
   return { kind: 'error', address: String(raw || '').trim() };
 }
 
 export default {
   id: 'browser',
-  title: 'Kayzee Explorer',
+  title: 'PK Explorer',
   icon: 'browser',
   size: [880, 600],
   minSize: [420, 300],
@@ -60,10 +93,10 @@ export default {
         })),
       ] },
       { label: '&Tools', items: [
-        { label: 'Internet &Options...', action: () => msgbox(root, { title: 'Internet Options', icon: 'info32', text: 'Your connection to kayzee.xp is excellent.\nNo settings needed.' }) },
+        { label: 'Internet &Options...', action: () => msgbox(root, { title: 'Internet Options', icon: 'info32', text: 'Your connection to pk.xp is excellent.\nBe Happy & Kind.' }) },
       ] },
       { label: '&Help', items: [
-        { label: '&About Kayzee Explorer', action: () => msgbox(root, { title: 'About Kayzee Explorer', icon: 'info32', text: 'Kayzee Explorer, version 1.0\n\nBrowses the projects on www.kayzee.xp.\nThe rest of the internet is out of office today.' }) },
+        { label: '&About PK Explorer', action: () => msgbox(root, { title: 'About PK Explorer', icon: 'info32', text: 'PK Explorer, version 1.0\n\nBrowses Pradipta Khan\'s projects on www.pk.xp.' }) },
       ] },
     ], { logo: false });
     const throbber = h('span', { class: 'br-throbber', 'aria-hidden': 'true', html: throbberSVG() });
@@ -170,30 +203,99 @@ export default {
       tools.btns.stop.disabled = !loading;
     }
     function setZone(internet) {
-      zone.innerHTML = internet ? `${iconSVG('globe', 16)}<span>Internet</span>` : `${iconSVG('computer', 16)}<span>Kayzee XP</span>`;
+      zone.innerHTML = internet ? `${iconSVG('globe', 16)}<span>Internet</span>` : `${iconSVG('computer', 16)}<span>PK XP</span>`;
     }
 
     // ---------------------------------------------------------------- pages
+    function extButton(label, href, primary) {
+      return h('a', {
+        class: 'xp-btn br-ext-btn' + (primary ? ' default' : ''),
+        href, target: '_blank', rel: 'noopener noreferrer', text: label,
+      });
+    }
+
+    function openEmbeddedDemo(p, demoUrl) {
+      finishLoading();
+      if (frame) { frame.remove(); frame = null; }
+      view.textContent = '';
+      setZone(true);
+      const bar = h('div', { class: 'br-embed-bar' },
+        h('span', { class: 'br-embed-note', text: `Previewing ${p.title} (if the site blocks framing, use the buttons →)` }),
+        h('div', { class: 'br-embed-actions' },
+          h('button', { class: 'xp-btn', type: 'button', text: '← Project Card' }),
+          extButton('Open Live Demo ↗', demoUrl, true),
+          p.repo ? extButton('GitHub ↗', p.repo, false) : null));
+      bar.querySelector('button').addEventListener('click', () => show({ kind: 'project', id: p.id }));
+      const src = embedSrc(demoUrl);
+      frame = h('iframe', {
+        class: 'xp-iframe br-frame br-frame-below', title: p.title, src,
+        allow: 'fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write',
+        allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin', loading: 'eager',
+      });
+      frame._loaded = false;
+      frame.addEventListener('load', () => { if (frame) frame._loaded = true; finishLoading(); });
+      view.append(bar, frame, loaderEl(p));
+      startLoading(urlOf(cur()));
+    }
+
+    function projectCardPage(p) {
+      const demoUrl = p.demo || (!isGithubUrl(p.url) ? p.url : '');
+      const repoUrl = p.repo || (isGithubUrl(p.url) ? p.url : '');
+      const tags = extractTags(p);
+      const embeddable = demoUrl && canEmbedUrl(demoUrl);
+
+      const actions = h('div', { class: 'br-proj-actions' });
+      if (demoUrl) {
+        actions.append(extButton('Open Live Demo ↗', demoUrl, true));
+        if (repoUrl) actions.append(extButton('View Source on GitHub ↗', repoUrl, false));
+        if (embeddable) {
+          const prevBtn = h('button', { class: 'xp-btn br-ext-btn', type: 'button', text: 'Try Embedded Preview' });
+          prevBtn.addEventListener('click', () => openEmbeddedDemo(p, demoUrl));
+          actions.append(prevBtn);
+        }
+      } else if (repoUrl) {
+        actions.append(extButton('Open Repo on GitHub ↗', repoUrl, true));
+      }
+
+      const backBtn = h('button', { class: 'xp-btn br-ext-btn', type: 'button', text: '← All Projects' });
+      backBtn.addEventListener('click', () => nav({ kind: 'home' }));
+
+      const page = h('div', { class: 'br-page br-proj' });
+      page.append(
+        h('header', { class: 'br-home-head' },
+          h('div', { class: 'br-home-mark', html: throbberSVG() }),
+          h('div', {},
+            h('h1', { text: p.title }),
+            h('p', { text: [p.category, p.year].filter(Boolean).join(' · ') || 'Project' }))),
+        h('div', { class: 'br-proj-wrap' },
+          h('div', { class: 'br-proj-card' },
+            h('div', { class: 'br-proj-cover' }, thumbEl(p, 260, 195)),
+            h('div', { class: 'br-proj-body' },
+              h('p', { class: 'br-proj-desc', text: p.description || 'Open the links below to explore this project.' }),
+              tags.length ? h('ul', { class: 'br-proj-tags' }, tags.map((t) => h('li', { text: t }))) : null,
+              actions,
+              h('p', { class: 'br-proj-hint', text: demoUrl
+                ? 'External links open in a new tab so sites that block framing always load reliably.'
+                : 'GitHub blocks embedded frames for security, so open the repository directly in a new tab.' }))),
+          h('div', { class: 'br-proj-links' },
+            backBtn,
+            repoUrl ? h('span', { class: 'br-proj-url', text: repoUrl }) : null,
+            !repoUrl && demoUrl ? h('span', { class: 'br-proj-url', text: demoUrl }) : null)),
+        h('footer', { class: 'br-foot', text: 'www.pk.xp · PK Explorer · Be Happy & Kind' }));
+      return page;
+    }
+
     function show(e) {
       finishLoading();
       if (frame) { frame.remove(); frame = null; }
       view.textContent = '';
       addr.set(urlOf(e), e.kind === 'project' ? 'web' : 'computer');
-      ctx.setTitle(`${titleOf(e)} - Kayzee Explorer`);
+      ctx.setTitle(`${titleOf(e)} - PK Explorer`);
       if (e.kind === 'project') {
         const p = projectOf(e);
         if (!p) { view.append(errorPage(urlOf(e))); setZone(false); setStatus('Done'); updateButtons(); return; }
-        setZone(true);
-        const src = embedSrc(p.url);
-        frame = h('iframe', {
-          class: 'xp-iframe br-frame', title: p.title, src,
-          allow: 'fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write',
-          allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin', loading: 'eager',
-        });
-        frame._loaded = false;
-        frame.addEventListener('load', () => { if (frame) frame._loaded = true; finishLoading(); });
-        view.append(frame, loaderEl(p));
-        startLoading(urlOf(e));
+        setZone(false);
+        flashLoad(() => view.append(projectCardPage(p)));
       } else if (e.kind === 'error') {
         setZone(false);
         flashLoad(() => view.append(errorPage(e.address)));
@@ -207,7 +309,7 @@ export default {
     function flashLoad(render) {
       startLoading(urlOf(cur()));
       render();
-      loadTimer = setTimeout(() => finishLoading(), 280);
+      loadTimer = setTimeout(() => finishLoading(), 180);
     }
     function loaderEl(p) {
       return h('div', { class: 'br-loader' },
@@ -229,22 +331,29 @@ export default {
       page.append(
         h('header', { class: 'br-home-head' },
           h('div', { class: 'br-home-mark', html: throbberSVG() }),
-          h('div', {}, h('h1', { text: 'Projects home' }), h('p', { text: 'Campaign, event and brand work by Kshitiz Mittal. Pick a project to open it here.' }))));
+          h('div', {}, h('h1', { text: 'Projects home' }), h('p', { text: 'Data, AI and Cloud Engineering work by Pradipta Khan. Pick a project to open its card and links.' }))));
       const grid = h('div', { class: 'br-cards' });
       if (!loaded) grid.append(h('p', { class: 'br-muted', text: 'Loading projects...' }));
       else if (!list.length) grid.append(h('p', { class: 'br-muted', text: 'No projects are published yet. Check back soon.' }));
       for (const p of list) {
         const t = detectType(p);
+        const demoUrl = p.demo || (!isGithubUrl(p.url) ? p.url : '');
+        const repoUrl = p.repo || (isGithubUrl(p.url) ? p.url : '');
         const card = h('article', { class: 'br-card' });
         const open = () => openFromHere(p);
         const th = h('button', { class: 'br-card-thumb', type: 'button', 'aria-label': `Open ${p.title}` }, thumbEl(p, 132, 99));
         th.addEventListener('click', open);
         th.addEventListener('mouseenter', () => setStatus(fakeUrl(p.id)));
         th.addEventListener('mouseleave', () => setStatus('Done'));
+        const mini = h('p', { class: 'br-card-links' });
+        if (demoUrl) mini.append(h('a', { class: 'br-link', href: demoUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Live Demo ↗' }));
+        if (demoUrl && repoUrl) mini.append(document.createTextNode(' · '));
+        if (repoUrl) mini.append(h('a', { class: 'br-link', href: repoUrl, target: '_blank', rel: 'noopener noreferrer', text: 'GitHub ↗' }));
         card.append(th, h('div', { class: 'br-card-body' },
           h('h2', {}, link(p.title, open, fakeUrl(p.id))),
           h('p', { class: 'br-card-meta', text: [p.category, p.year, t === 'page' ? null : (t === 'video' ? 'Video' : 'Picture')].filter(Boolean).join(' · ') }),
-          p.description ? h('p', { class: 'br-card-desc', text: p.description }) : null));
+          p.description ? h('p', { class: 'br-card-desc', text: p.description }) : null,
+          mini.childNodes.length ? mini : null));
         grid.append(card);
       }
       page.append(h('h2', { class: 'br-sec', text: 'Featured projects' }), grid,
@@ -253,23 +362,23 @@ export default {
           link('My Resume', () => ctx.openApp('resume'), 'Open My Resume'), ' · ',
           link('About Me', () => ctx.openApp('about'), 'Open About Me'), ' · ',
           link('Contact Me', () => ctx.openApp('contact'), 'Open Mail')),
-        h('footer', { class: 'br-foot', text: 'www.kayzee.xp · Best viewed with Kayzee Explorer at any resolution' }));
+        h('footer', { class: 'br-foot', text: 'www.pk.xp · PK XP · Data · AI · Engineering · Be Happy & Kind' }));
       return page;
     }
     function errorPage(address) {
       const page = h('div', { class: 'br-page br-error' });
       page.append(
         h('div', { class: 'br-err-head' }, h('span', { class: 'br-err-ico', html: errorPageIcon() }), h('h1', { text: 'This page cannot be displayed' })),
-        h('p', { text: 'The page you asked for isn\'t on the kayzee.xp network. Kayzee Explorer can only show pages on www.kayzee.xp.' }),
+        h('p', { text: 'The page you asked for isn\'t on the pk.xp network. PK Explorer can only show pages on www.pk.xp.' }),
         h('p', { class: 'br-err-addr' }, h('span', { text: 'Address: ' }), h('code', { text: address || '(blank)' })),
         h('hr'),
         h('p', { text: 'Please try the following:' }),
         h('ul', {},
           h('li', {}, 'Click the ', link('Home', () => nav({ kind: 'home' }), HOME_URL), ' button to see every project.'),
-          h('li', {}, 'Check the address for typing mistakes. Project pages look like ', h('code', { text: 'www.kayzee.xp/projects/…' }), '.'),
+          h('li', {}, 'Check the address for typing mistakes. Project pages look like ', h('code', { text: 'www.pk.xp/projects/…' }), '.'),
           h('li', {}, 'Click the ', link('Back', () => go(-1), 'Go back'), ' button to try another link.'),
           h('li', {}, 'Looking for the person behind all this? Try ', link('Contact Me', () => ctx.openApp('contact'), 'Open Mail'), '.')),
-        h('p', { class: 'br-err-small', text: 'Cannot find server · Kayzee Explorer' }));
+        h('p', { class: 'br-err-small', text: 'Cannot find server · PK Explorer' }));
       return page;
     }
     function stoppedPage() {

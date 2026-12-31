@@ -200,7 +200,7 @@
 .xp-groupbox > legend, .xp-groupbox .xp-legend { padding: 0 3px; color: #0046d5; font: 12px var(--xp-font); }
 
 /* ------------------------------------------------------------ XP scroll bars */
-.xp-scroll { overflow: auto; scrollbar-color: #c3d3fd #f4f2ea; }
+.xp-scroll { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; scrollbar-color: #c3d3fd #f4f2ea; }
 .xp-scroll::-webkit-scrollbar { width: 17px; height: 17px; }
 .xp-scroll::-webkit-scrollbar-track { background: linear-gradient(90deg, #f3f1e8, #fefefb 50%, #f0eee3); }
 .xp-scroll::-webkit-scrollbar-track:horizontal { background: linear-gradient(180deg, #f3f1e8, #fefefb 50%, #f0eee3); }

@@ -3,19 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kayzee XP: Kshitiz Mittal's room</title>
-<meta name="description" content="Kshitiz Mittal (Kayzee): PR & Communications, Content & Social Media, Brand Storytelling. Step into the room and power on the portfolio.">
+<title>Pradipta Khan (PK) — 3D Room · Interactive Windows XP Portfolio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='2' fill='%23f5f2e8'/%3E%3Crect x='1' y='1' width='6' height='6' fill='%2316284c'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23ffd166'/%3E%3Crect x='9' y='1' width='6' height='6' fill='%231e3a6d'/%3E%3Crect x='11' y='3' width='2' height='2' fill='%234cc9f0'/%3E%3Crect x='1' y='9' width='6' height='6' fill='%23c97b32'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%236f4518'/%3E%3C/svg%3E">
+<meta name="description" content="Pradipta Khan (PK) — Data · AI · Engineering · Be Happy &amp; Kind. Step into the 3D room and power on an interactive Windows XP portfolio.">
+<meta name="author" content="Pradipta Khan">
+<meta name="theme-color" content="#245edc">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kshitiz Mittal (Kayzee) · PR, Content &amp; Brand Storytelling">
-<meta property="og:description" content="Step into the room and power on the portfolio: résumé, campaigns, photography and a way to say hello.">
-<meta property="og:image" content="https://kayzee-room.vercel.app/room/og.jpg">
+<meta property="og:site_name" content="PK XP">
+<meta property="og:title" content="Pradipta Khan (PK) — Interactive Windows XP Portfolio">
+<meta property="og:description" content="Step into the 3D room and power on the Windows XP portfolio: résumé, projects, music, radio, terminal and PK Assistant.">
+<meta property="og:image" content="https://pradiptakhan.engineer/room/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://kayzee-room.vercel.app/room">
+<meta property="og:url" content="https://pradiptakhan.engineer/room">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Kshitiz Mittal (Kayzee) · Portfolio">
-<meta name="twitter:description" content="PR &amp; communications · Content &amp; social media · Brand storytelling. Step into the room and power on the portfolio.">
-<meta name="twitter:image" content="https://kayzee-room.vercel.app/room/og.jpg">
+<meta name="twitter:title" content="Pradipta Khan (PK) — Interactive Windows XP Portfolio">
+<meta name="twitter:description" content="Data · AI · Engineering · Be Happy &amp; Kind. Step into the room and power on the portfolio.">
+<meta name="twitter:image" content="https://pradiptakhan.engineer/room/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap">
@@ -23,13 +27,17 @@
 <link rel="preload" href="/room/room.glb" as="fetch" crossorigin>
 <link rel="preload" href="/room/projA.jpg" as="image" crossorigin>
 <link rel="preload" href="/room/room.json" as="fetch" crossorigin>
-<link rel="canonical" href="https://kayzee-room.vercel.app/room">
+<link rel="canonical" href="https://pradiptakhan.engineer/room">
+<link rel="preconnect" href="https://www.youtube.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube-nocookie.com" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js">
 <style>
-  html, body { margin: 0; height: 100%; background: #2a1d14; overflow: hidden; font-family: Tahoma, Verdana, sans-serif; }
-  canvas { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; }
+  html, body { margin: 0; width: 100%; height: 100%; background: #2a1d14; overflow: hidden; scrollbar-width: none; font-family: Tahoma, Verdana, sans-serif; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
   /* instant still of the room while the 3D scene loads */
-  #poster { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 2; transition: opacity 1s ease; filter: saturate(1.05); }
+  #poster { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; transition: opacity 1s ease; filter: saturate(1.05); }
   #poster.gone { opacity: 0; pointer-events: none; }
   #loadbar { position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 3; width: 180px; height: 14px; border: 2px solid #c9c2b8;
              border-radius: 5px; background: rgba(0,0,0,.55); overflow: hidden; transition: opacity .6s; }
@@ -39,33 +47,106 @@
           text-shadow: 0 1px 6px #000; opacity: 0; transition: opacity .8s; pointer-events: none; white-space: nowrap; }
   #hint.on { opacity: .92; animation: pulse 2.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .55; } }
-  .btn { position: fixed; z-index: 6; color: #fff6e6; font-size: 12px; text-decoration: none; cursor: pointer; font-family: inherit;
-         border: 1px solid rgba(255,246,230,.45); padding: 6px 11px; border-radius: 3px; background: rgba(20,12,6,.55); opacity: .8; }
-  .btn:hover { opacity: 1; }
+  .btn { position: fixed; z-index: 9; color: #fff6e6; font-size: 12px; line-height: 1; text-decoration: none; cursor: pointer; font-family: inherit;
+         border: 1px solid rgba(255,246,230,.32); padding: 8px 13px; border-radius: 999px; background: rgba(16,12,10,.68);
+         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+         box-shadow: 0 4px 16px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.22);
+         opacity: .92; transition: opacity .18s ease, transform .18s cubic-bezier(.22,1,.36,1), background .18s ease, border-color .18s ease; }
+  .btn:hover { opacity: 1; background: rgba(24,18,14,.86); border-color: rgba(255,246,230,.58); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  /* Subtle warm desk-lamp breathing glow (zoomed-out room only) */
+  #pk-lamp-breath {
+    position: fixed; inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(ellipse 46% 42% at 24% 38%, rgba(255, 198, 120, 0.14) 0%, rgba(255, 168, 82, 0.05) 45%, rgba(0,0,0,0) 75%);
+    opacity: 0.7; transition: opacity .45s ease;
+    animation: pk-lamp-pulse 7.5s ease-in-out infinite alternate;
+  }
+  body.zoomed #pk-lamp-breath { opacity: 0; }
+  @keyframes pk-lamp-pulse { from { opacity: 0.45; } to { opacity: 0.92; } }
+  /* Razor-thin phosphor settle flash on zoom completion */
+  #pk-settle-flash {
+    position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(212, 240, 255, 0.22) 0%, rgba(180, 224, 255, 0.06) 55%, rgba(0,0,0,0) 100%);
+  }
+  #pk-settle-flash.fire { animation: pk-settle .32s ease-out forwards; }
+  @keyframes pk-settle { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+  /* Ctrl+K Retro Quick Launcher */
+  #pk-cmdk-veil { background: rgba(6, 9, 14, 0.68); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); align-items: flex-start; padding-top: 12vh; }
+  #pk-cmdk {
+    width: min(500px, 92vw); max-height: 70vh; display: flex; flex-direction: column; overflow: hidden;
+    background: rgba(242, 239, 228, 0.97); color: #1a1a1a;
+    border: 2px solid #245edc; border-radius: 6px;
+    box-shadow: 0 22px 64px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.85);
+    font: 12px/1.4 Tahoma, Verdana, sans-serif;
+  }
+  .ck-head {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    background: linear-gradient(180deg, #3b82f6 0%, #245edc 100%); color: #fff;
+    border-bottom: 1px solid #1644a6;
+  }
+  .ck-in {
+    flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid #7f9db9; border-radius: 2px;
+    background: #fff; color: #111; font: 12.5px Tahoma, Verdana, sans-serif; outline: none;
+  }
+  .ck-in:focus { border-color: #f5a623; box-shadow: 0 0 0 1px #f5a623; }
+  .ck-esc {
+    flex: none; padding: 2px 6px; border-radius: 3px; font: 10px Consolas, monospace;
+    background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); color: #fff;
+  }
+  .ck-list {
+    flex: 1; min-height: 0; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 5px; background: #fff;
+  }
+  .ck-item {
+    width: 100%; appearance: none; border: 0; background: transparent; text-align: left; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 10px; border-radius: 3px; color: #1a1a1a; font: 12px Tahoma, Verdana, sans-serif;
+  }
+  .ck-item.active, .ck-item:hover { background: #316ac5; color: #fff; }
+  .ck-tag { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; opacity: .62; white-space: nowrap; }
+  .ck-item.active .ck-tag, .ck-item:hover .ck-tag { opacity: .88; color: #e2ecff; }
+  .ck-empty { padding: 16px 10px; text-align: center; color: #666; font-size: 12px; }
+  .ck-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px;
+    background: #ece9d8; border-top: 1px solid #c9c5b4; font-size: 10.5px; color: #555;
+  }
   #skip { right: 18px; bottom: 16px; }
-  #back { left: 18px; top: 16px; display: none; }
-  body.zoomed #back { display: block; }
-  #full { right: 18px; top: 16px; display: none; }
-  /* phones: a friendly heads-up that the big screen is the real thing */
-  #note { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 6; display: none; align-items: center; gap: 8px; width: max-content; max-width: 92vw; box-sizing: border-box;
-          color: #fff6e6; font-size: 12.5px; line-height: 1.3; padding: 8px 10px 8px 12px; border-radius: 4px; border: 1px solid rgba(255,246,230,.4); background: rgba(20,12,6,.72); }
+  #back { left: 18px; top: 16px; display: none; font-weight: bold; }
+  body.zoomed #back { display: inline-flex; align-items: center; gap: 5px; }
+  #full { right: 18px; top: 56px; display: none; }
+  /* phones: a friendly heads-up with a direct link to the full-screen desktop view */
+  #note { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 6; display: none; align-items: center; gap: 8px; width: max-content; max-width: 94vw; box-sizing: border-box;
+          color: #fff6e6; font-size: 12px; line-height: 1.3; padding: 7px 10px 7px 12px; border-radius: 6px; border: 1px solid rgba(255,246,230,.4); background: rgba(20,12,6,.82); backdrop-filter: blur(8px); }
+  #note a { color: #9fc5ff; font-weight: bold; text-decoration: none; white-space: nowrap; }
+  #note a:hover { text-decoration: underline; }
   #note button { all: unset; cursor: pointer; padding: 2px 6px; opacity: .75; font-size: 14px; }
   body.phone #note { display: flex; }
+  @media (max-width: 768px) { #note { display: flex; } }
   body.zoomed #note, body.note-off #note { display: none; }
+  /* fast subtle Windows XP welcome fade-in (0.6s, click/key skips immediately) */
+  #pk-boot-veil {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+    background: linear-gradient(180deg, #003399 0%, #245edc 48%, #003399 100%);
+    color: #fff; text-align: center; opacity: 1; transition: opacity .6s ease; pointer-events: auto;
+  }
+  #pk-boot-veil.out { opacity: 0; pointer-events: none; }
+  #pk-boot-veil .pk-bv-mark { font: bold 28px/1.1 "Trebuchet MS", Tahoma, sans-serif; letter-spacing: -.01em; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+  #pk-boot-veil .pk-bv-xp { color: #ff8c2b; font-style: italic; font-size: 20px; vertical-align: super; margin-left: 2px; }
+  #pk-boot-veil .pk-bv-sub { margin-top: 6px; font: 12.5px Tahoma, sans-serif; opacity: .9; }
   body.zoomed.small #full { display: block; }
   #rot { position: fixed; left: 0; right: 0; bottom: 5vh; text-align: center; color: #fff6e6; font-size: 12px; opacity: .7; z-index: 6; display: none; text-shadow: 0 1px 4px #000; pointer-events: none; }
   @media (orientation: portrait) { body.zoomed.small #rot { display: block; } }
-  body.small #crt { border-radius: 8px / 7px; }
+  body.small #crt { border-radius: 2px; }
   body.zoomed #skip, body.zoomed #hint { display: none; }
-  /* the live site, shown exactly over the CRT glass once the camera has pushed in */
-  #crt { position: fixed; z-index: 5; overflow: hidden; border-radius: 14px / 12px; opacity: 0; pointer-events: none; transition: opacity .12s ease;   /* leaves fast, so it never hangs in the air while the camera pulls back */
-         box-shadow: 0 0 0 2px #0a0b0b; background: #000; }   /* no glow outside the glass: it read as light leaking onto the bezel */
-  #crt.on { opacity: 1; pointer-events: auto; transition: opacity .5s ease; }
-  #crt iframe { border: 0; width: 100%; height: 100%; display: block; background: #000; }
+  /* the live site, seated flush inside the matte CRT aperture with zero outer border leak */
+  #crt { position: fixed; z-index: 5; overflow: hidden; border: 0; border-radius: 3px; opacity: 0; pointer-events: none;
+         transition: opacity .12s ease; background: #000; box-shadow: none; }
+  #crt.on { opacity: 1; pointer-events: auto; transition: opacity .45s ease; }
+  #crt iframe { border: 0; width: 100%; height: 100%; display: block; background: #000; overflow: hidden; }
   #crt .glass { position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.07) 3px),
-                radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.05) 0, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%);
-    box-shadow: inset 0 0 60px rgba(0,0,0,.55); }
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.055) 3px),
+                radial-gradient(ellipse at 50% 48%, rgba(255,255,255,.025) 0, rgba(0,0,0,0) 62%, rgba(0,0,0,.42) 100%);
+    box-shadow: inset 0 0 28px rgba(0,0,0,.72), inset 0 0 2px rgba(0,0,0,.95); }
   /* hover label, small messages */
   #tip { position: fixed; z-index: 6; pointer-events: none; color: #fff6e6; font-size: 12px; padding: 4px 8px; border-radius: 3px; background: rgba(20,12,6,.82);
          border: 1px solid rgba(255,246,230,.35); opacity: 0; transition: opacity .15s; white-space: nowrap; transform: translateX(0); }
@@ -76,11 +157,159 @@
   #toast { position: fixed; left: 50%; top: 18vh; transform: translateX(-50%); z-index: 8; color: #fff6e6; font-size: 14px; padding: 9px 14px; border-radius: 4px;
            background: rgba(20,12,6,.86); border: 1px solid rgba(255,246,230,.4); opacity: 0; transition: opacity .3s; pointer-events: none; }
   #toast.on { opacity: 1; }
-  /* fast lane button + panel */
-  #fast { left: 18px; bottom: 16px; background: #fff6e6; color: #2a1d14; border-color: #fff6e6; font-weight: bold; opacity: .95; }
-  #fast:hover { opacity: 1; background: #fff; }
-  body.zoomed #fast { left: auto; right: 18px; bottom: auto; top: 16px; }
-  body.zoomed.small #fast { top: 52px; }
+  /* top-right corner HUD pills inside a flex-wrap group so zero right-edge clipping at any viewport */
+  #pk-top-right { position: fixed; right: 16px; top: 14px; z-index: 9; max-width: calc(100vw - 32px); box-sizing: border-box;
+                  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+  #pk-top-right .btn { position: static; white-space: nowrap; }
+  #fast { background: rgba(255, 248, 236, 0.92); color: #241911; border-color: rgba(255,255,255,.7); font-weight: bold; }
+  #fast:hover { background: #fff; color: #16100b; }
+  #fast .fast-short { display: none; }
+  #pk-tour-btn { background: rgba(16, 12, 10, 0.74); color: #fff6e6; border-color: rgba(255, 246, 230, 0.38); font-weight: bold;
+                 transition: opacity .22s ease, transform .22s ease, background .15s ease, border-color .15s ease; }
+  #pk-tour-btn:hover { background: rgba(36, 94, 220, 0.88); border-color: #fff; }
+  body.zoomed #pk-tour-btn { opacity: 0; pointer-events: none; transform: translateY(-4px); }
+  #pk-full-desk { position: fixed; right: 16px; bottom: 16px; z-index: 9;
+                  background: rgba(16, 12, 10, 0.78); color: #fff6e6; border-color: rgba(255, 246, 230, 0.42);
+                  font-weight: bold; font-size: 11.5px; padding: 7px 12px; white-space: nowrap;
+                  opacity: 0; pointer-events: none; transform: translateY(6px);
+                  transition: opacity .24s ease, transform .24s ease, background .15s ease, border-color .15s ease; }
+  #pk-full-desk:hover { background: rgba(36, 94, 220, 0.90); border-color: #fff; transform: translateY(-1px); }
+  #pk-full-desk:focus-visible, #pk-tour-btn:focus-visible, #fast:focus-visible { outline: 2px solid #8bb4ff; outline-offset: 2px; }
+  body.zoomed #pk-full-desk { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  body.pk-tour-on #pk-full-desk { opacity: 0; pointer-events: none; transform: translateY(6px); }
+  @media (max-width: 760px) {
+    #fast .fast-full { display: none; }
+    #fast .fast-short { display: inline; }
+    #pk-top-right .btn { font-size: 11px; padding: 7px 11px; }
+  }
+  /* cinematic letterbox bars, vignette & refined glass pill HUD */
+  .pk-lbox {
+    position: fixed; left: 0; right: 0; height: 44px; z-index: 11; background: #050608;
+    pointer-events: none; transition: transform .55s cubic-bezier(0.22, 1, 0.36, 1), opacity .45s ease;
+  }
+  .pk-lbox-top { top: 0; transform: translateY(-100%); border-bottom: 1px solid rgba(255,255,255,.07); display: flex; align-items: center; padding: 0 18px; box-sizing: border-box; }
+  .pk-rec-stamp {
+    display: inline-flex; align-items: center; gap: 7px; color: rgba(215, 226, 245, 0.56);
+    font: 10.5px/1 Consolas, "Lucida Console", monospace; letter-spacing: .09em;
+  }
+  .pk-rec-dot { width: 6px; height: 6px; border-radius: 50%; background: #ff4f45; box-shadow: 0 0 6px #ff4f45; animation: pk-rec-blink 1.2s ease-in-out infinite; }
+  @keyframes pk-rec-blink { 0%, 100% { opacity: 1; } 50% { opacity: .28; } }
+  /* CRT horizontal beam power-on flash */
+  #pk-crt-flash {
+    position: fixed; inset: 0; z-index: 19; pointer-events: none; opacity: 0;
+    background: #dff6ff; transform: scaleY(0.008);
+  }
+  #pk-crt-flash.play { animation: pk-beam-on .46s cubic-bezier(0.18, 0.85, 0.25, 1) forwards; }
+  @keyframes pk-beam-on {
+    0% { opacity: 0.96; transform: scaleY(0.008) scaleX(0.35); background: #ffffff; }
+    35% { opacity: 0.92; transform: scaleY(0.02) scaleX(1); background: #cff2ff; }
+    72% { opacity: 0.42; transform: scaleY(1) scaleX(1); background: #e8f8ff; }
+    100% { opacity: 0; transform: scaleY(1) scaleX(1); background: #ffffff; }
+  }
+  /* Analog film grain shimmer (tour only) */
+  .pk-tour-grain {
+    position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: 0; transition: opacity .5s ease;
+    background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 0);
+    background-size: 3px 3px;
+  }
+  body.pk-tour-on .pk-tour-grain { opacity: 0.22; animation: pk-grain-shift .28s steps(3) infinite; }
+  @keyframes pk-grain-shift {
+    0% { transform: translate(0, 0); }
+    33% { transform: translate(-1px, 1px); }
+    66% { transform: translate(1px, -1px); }
+    100% { transform: translate(0, 0); }
+  }
+  /* Floating lower-third title card (Act 01) */
+  #pk-tour-lower {
+    position: fixed; left: 32px; bottom: 132px; z-index: 12; pointer-events: none;
+    opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s ease;
+    color: #f6f9ff; text-shadow: 0 2px 14px rgba(0,0,0,.78);
+  }
+  #pk-tour-lower.on { opacity: 1; transform: translateY(0); }
+  .pk-lt-rule { width: 52px; height: 2px; background: linear-gradient(90deg, #f2a34b, #4c96ff); margin-bottom: 8px; }
+  .pk-lt-name { font: bold 24px/1.1 "Trebuchet MS", Tahoma, sans-serif; letter-spacing: .09em; }
+  .pk-lt-sub { margin-top: 4px; font: 11px/1.3 Consolas, monospace; letter-spacing: .16em; color: rgba(215, 228, 252, 0.88); }
+  @media (max-width: 640px) { #pk-tour-lower { left: 18px; bottom: 122px; } .pk-lt-name { font-size: 18px; } }
+  .pk-lbox-bot { bottom: 0; transform: translateY(100%); border-top: 1px solid rgba(255,255,255,.07); }
+  body.pk-tour-on .pk-lbox-top, body.pk-tour-on .pk-lbox-bot { transform: translateY(0); }
+  .pk-tour-vig {
+    position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+    background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 48%, rgba(4,6,12,0.52) 100%);
+  }
+  body.pk-tour-on .pk-tour-vig { opacity: 1; }
+  @media (max-width: 640px) { .pk-lbox { height: 24px; opacity: .9; } }
+  #pk-tour-hud {
+    position: fixed; left: 50%; bottom: 54px; transform: translate(-50%, 16px); z-index: 12;
+    display: flex; flex-direction: column; gap: 6px; width: min(92vw, 660px); box-sizing: border-box;
+    padding: 9px 12px 8px; border-radius: 12px;
+    background: rgba(8, 12, 22, 0.84); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(155, 192, 255, 0.32); box-shadow: 0 14px 38px rgba(0,0,0,.62);
+    color: #eef3ff; font: 12px/1.3 Tahoma, Verdana, sans-serif;
+    opacity: 0; pointer-events: none; transition: opacity .35s ease, transform .35s ease;
+  }
+  #pk-tour-hud.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  @media (max-width: 640px) { #pk-tour-hud { bottom: 32px; } }
+  .pk-th-top { display: flex; align-items: center; gap: 10px; }
+  #pk-tour-step {
+    flex: none; padding: 2px 7px; border-radius: 999px;
+    background: rgba(58, 122, 255, 0.22); border: 1px solid rgba(139, 180, 255, 0.42);
+    font: bold 10px/1.3 Consolas, monospace; letter-spacing: .06em; color: #b7d2ff; white-space: nowrap;
+  }
+  #pk-tour-msg { flex: 1; min-width: 0; color: #f2f6ff; transition: opacity .22s ease; }
+  #pk-tour-msg.fade { opacity: 0; }
+  .pk-th-btns { display: flex; flex: none; align-items: center; gap: 5px; }
+  .pk-th-btn {
+    appearance: none; cursor: pointer; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08);
+    color: #fff; font: bold 10.5px Tahoma, sans-serif; white-space: nowrap;
+  }
+  .pk-th-btn:hover { background: rgba(255,255,255,.18); }
+  .pk-th-exit:hover { background: #c23b22; border-color: #f28a74; }
+  #pk-tour-step.live {
+    background: rgba(56, 200, 118, 0.2); border-color: rgba(112, 240, 165, 0.65); color: #c4ffdc;
+    box-shadow: 0 0 12px rgba(72, 224, 136, 0.45); animation: pk-live-pulse 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes pk-live-pulse { from { opacity: .82; } to { opacity: 1; box-shadow: 0 0 16px rgba(72, 224, 136, 0.7); } }
+  .pk-th-track { position: relative; width: 100%; height: 2px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: visible; margin: 3px 0 1px; }
+  #pk-tour-prog { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #5ea0ff, #a3ccff); transition: width .12s linear; }
+  .pk-ch-dots { position: absolute; inset: 0; pointer-events: none; }
+  .pk-ch-dot {
+    appearance: none; pointer-events: auto; cursor: pointer; position: absolute; top: 50%; left: var(--x);
+    width: 8px; height: 8px; padding: 0; border-radius: 50%; transform: translate(-50%, -50%);
+    background: rgba(18, 28, 52, 0.9); border: 1px solid rgba(165, 198, 255, 0.55);
+    transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .pk-ch-dot:hover { transform: translate(-50%, -50%) scale(1.45); background: #d8e7ff; border-color: #fff; }
+  .pk-ch-dot.active { background: #6aa7ff; border-color: #fff; box-shadow: 0 0 8px rgba(106,167,255,.85); }
+  #pk-radio-bar.tour-pulse { box-shadow: 0 0 0 2px #f2a34b, 0 0 26px rgba(242, 163, 75, 0.72); }
+  .pk-tour-eq { display: none; align-items: flex-end; gap: 2px; height: 12px; margin-left: 2px; }
+  #pk-radio-bar.tour-pulse .pk-tour-eq { display: inline-flex; }
+  .pk-tour-eq i { display: block; width: 2.5px; background: #f2a34b; border-radius: 1px; animation: pk-eq .65s ease-in-out infinite alternate; }
+  .pk-tour-eq i:nth-child(2) { animation-delay: .18s; }
+  .pk-tour-eq i:nth-child(3) { animation-delay: .34s; }
+  @keyframes pk-eq { from { height: 3px; } to { height: 12px; } }
+  .pk-r-st.tour-lit { background: #f2a34b !important; color: #1b1109 !important; border-color: #ffd59a !important; box-shadow: 0 0 10px rgba(242, 163, 75, 0.7); }
+  /* Interactive glass finale card (Act 07 end) */
+  #pk-tour-end {
+    position: relative; width: min(440px, 92vw); max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 20px 22px 18px; border-radius: 12px; text-align: center;
+    background: rgba(9, 13, 24, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(155, 192, 255, 0.36); box-shadow: 0 24px 64px rgba(0,0,0,.72);
+    color: #eef3ff; font: 12.5px/1.45 Tahoma, Verdana, sans-serif;
+  }
+  #pk-tour-end h2 { margin: 0 0 4px; font: bold 18px/1.2 "Trebuchet MS", Tahoma, sans-serif; color: #fff; }
+  #pk-tour-end p { margin: 0 0 14px; font-size: 12px; color: rgba(210, 224, 248, 0.82); }
+  .pk-end-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .pk-end-btn {
+    appearance: none; cursor: pointer; padding: 7px 13px; border-radius: 999px;
+    border: 1px solid rgba(155, 192, 255, 0.42); background: rgba(255,255,255,.08);
+    color: #eef3ff; font: bold 11.5px Tahoma, sans-serif;
+  }
+  .pk-end-btn:hover { background: rgba(255,255,255,.18); }
+  .pk-end-btn.primary { background: #245edc; border-color: #6ea3ff; color: #fff; }
+  .pk-end-btn.primary:hover { background: #336ff0; }
+  /* top-right spacing stays locked across zoomed & small viewports */
+  body.zoomed.small #full { top: 54px; }
+  body.zoomed.small #pk-tour-btn { display: none; }
   .veil { position: fixed; inset: 0; z-index: 9; display: none; align-items: center; justify-content: center; background: rgba(12,7,4,.72); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); padding: 16px; box-sizing: border-box; }
   .veil.on { display: flex; }
   .x { position: absolute; top: 10px; right: 12px; all: unset; cursor: pointer; position: absolute; top: 8px; right: 10px; font-size: 18px; padding: 6px 10px; color: inherit; opacity: .7; }
@@ -114,7 +343,106 @@
   #lb-d { font-size: 12.5px; opacity: .8; text-align: center; margin-top: 2px; }
   #lb .nav { display: flex; gap: 8px; align-items: center; }
   #lb .btn { position: static; }
+  /* retro warm-dusk FM boombox mini-bar */
+  /* compact visible on-screen YT.Player above radio bar when ON (fixes Chrome/YouTube 1x1 offscreen block) */
+  .pk-radio-engine {
+    position: fixed; right: 16px; bottom: 72px; z-index: 6; width: 200px; height: 112px;
+    border-radius: 8px; overflow: hidden; border: 1px solid rgba(255, 224, 178, 0.28);
+    background: #0d0a08; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .22s ease, transform .22s ease;
+  }
+  .pk-radio-engine.on { opacity: 0.94; pointer-events: auto; transform: translateY(0); }
+  .pk-radio-engine iframe { display: block; width: 100%; height: 100%; border: 0; }
+  #pk-radio-bar {
+    position: fixed; left: 50%; bottom: 16px; transform: translate(-50%, 24px); z-index: 6;
+    display: flex; align-items: center; gap: 10px; max-width: min(94vw, 720px);
+    padding: 7px 10px 7px 12px; border-radius: 999px;
+    background: rgba(24, 17, 13, 0.80); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 224, 178, 0.24); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    color: #fff3de; font: 12px/1.25 Tahoma, Verdana, sans-serif;
+    opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+  }
+  #pk-radio-bar.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  body.zoomed #pk-radio-bar.on { opacity: .92; bottom: 12px; }
+  .pk-r-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #ff9c42; box-shadow: 0 0 8px #ff9c42; }
+  #pk-radio-bar.paused .pk-r-dot { background: #9d8b78; box-shadow: none; }
+  .pk-r-stations { display: flex; flex: none; gap: 4px; }
+  .pk-r-st {
+    appearance: none; cursor: pointer; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid rgba(255, 224, 178, 0.2); background: rgba(255, 240, 214, 0.06);
+    color: #e8d5b8; font: bold 11px Tahoma, Verdana, sans-serif;
+  }
+  .pk-r-st:hover { background: rgba(255, 214, 150, 0.16); color: #fff; }
+  .pk-r-st.active { background: #f2a34b; border-color: #ffd59a; color: #1b1109; }
+  .pk-r-now { min-width: 110px; max-width: 210px; overflow: hidden; }
+  .pk-r-title { font-weight: bold; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff7ea; }
+  .pk-r-meta { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255, 232, 198, 0.72); }
+  .pk-r-ctrls { display: flex; flex: none; align-items: center; gap: 3px; }
+  .pk-r-btn {
+    appearance: none; cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center;
+    border-radius: 50%; border: 1px solid rgba(255, 224, 178, 0.18);
+    background: rgba(255, 240, 214, 0.08); color: #fff3de; font-size: 11px; padding: 0;
+  }
+  .pk-r-btn:hover { background: rgba(255, 214, 150, 0.22); }
+  .pk-r-btn.active { background: rgba(242, 163, 75, 0.35); border-color: #f2a34b; }
+  .pk-r-off:hover { background: #c23b22; border-color: #f28a74; color: #fff; }
+  @media (max-width: 600px) {
+    #pk-radio-bar { flex-wrap: wrap; justify-content: center; border-radius: 14px; gap: 6px; padding: 8px 10px; }
+    .pk-r-now { max-width: 65vw; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pk-lbox, .pk-tour-vig, .pk-tour-grain, #pk-tour-hud, #pk-tour-lower, #pk-tour-msg, #pk-tour-prog, #poster, #crt, #fade, #pk-lamp-breath { transition: none !important; }
+    .pk-rec-dot, #pk-crt-flash.play, #pk-settle-flash.fire, #pk-lamp-breath, body.pk-tour-on .pk-tour-grain, #pk-tour-step.live, .pk-tour-eq i, #hint.on { animation: none !important; }
+    #pk-crt-flash, #pk-settle-flash { display: none !important; }
+  }
   #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 7; transition: opacity .45s ease; }
+  /* Classic understated Windows XP NTLDR Boot Menu */
+  #pk-spin-veil { background: rgba(5, 7, 10, 0.78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  #pk-ntldr {
+    position: relative; width: min(580px, 92vw); max-height: 92vh; overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 28px 32px 24px; box-sizing: border-box;
+    background: #0b0d10; color: #d5d9df; border-radius: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font: 13.5px/1.55 "Lucida Console", Consolas, "Courier New", monospace;
+  }
+  .nt-inner { position: relative; }
+  .nt-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    color: #8c939e; font-size: 12px; margin-bottom: 20px;
+  }
+  .nt-close {
+    appearance: none; cursor: pointer; background: transparent; color: #8c939e;
+    border: 0; padding: 2px 6px; font: 16px/1 "Lucida Console", Consolas, monospace;
+  }
+  .nt-close:hover { color: #e6e8ec; }
+  .nt-prompt { margin: 0 0 14px; color: #e6e8ec; font-size: 13.5px; }
+  .nt-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 26px; }
+  .nt-row {
+    appearance: none; width: 100%; text-align: left; cursor: pointer; border-radius: 0;
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding: 9px 12px; border: 0; background: transparent; color: #c7ccd4;
+    font: inherit; box-sizing: border-box;
+  }
+  .nt-row:hover { color: #ffffff; }
+  .nt-row.active {
+    background: #e6e8ec; color: #0b0d10;
+  }
+  .nt-dom { font-size: 12px; color: #7e8694; }
+  .nt-row.active .nt-dom { color: #363c46; }
+  .nt-foot {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    font-size: 11.5px; color: #7e8694;
+  }
+  .nt-status-wrap { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .nt-link {
+    all: unset; cursor: pointer; color: #a9b1bd; text-decoration: underline; font-size: 11.5px;
+  }
+  .nt-link:hover { color: #e6e8ec; }
+  @media (max-width: 560px) {
+    #pk-ntldr { padding: 22px 18px 18px; font-size: 12.5px; }
+    .nt-row { padding: 8px 10px; }
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -124,13 +452,65 @@
 </script>
 </head>
 <body>
-  <img id="poster" src="/room/poster.jpg" alt="Kshitiz Mittal's desk: a 90s computer in a sunlit room">
+  <img id="poster" src="/room/poster.jpg" alt="Pradipta Khan's desk: a 90s computer in a sunlit room">
   <div id="loadbar"><i></i></div>
   <div id="hint">Click the computer to power on</div>
   <button id="skip" class="btn">Skip to portfolio ›</button>
   <button id="back" class="btn">‹ Back to room</button>
   <button id="full" class="btn">Full screen ⤢</button>
-  <button id="fast" class="btn">In a hurry? Résumé + top work</button>
+  <div id="pk-top-right">
+    <button id="pk-tour-btn" class="btn" type="button" title="Run a 23-second guided room tour">▶ Tour</button>
+    <button id="fast" class="btn"><span class="fast-full">In a hurry? See all my work on one page ↗</span><span class="fast-short">Quick Links ↗</span></button>
+  </div>
+  <div id="pk-lamp-breath" aria-hidden="true"></div>
+  <div id="pk-settle-flash" aria-hidden="true"></div>
+  <div id="pk-cmdk-veil" class="veil" role="dialog" aria-modal="true" aria-label="PK XP Quick Launcher">
+    <div id="pk-cmdk">
+      <div class="ck-head">
+        <input id="ck-input" class="ck-in" type="text" placeholder="Type an app, project, or room action…" autocomplete="off" spellcheck="false" aria-label="Quick launch command">
+        <span class="ck-esc">ESC</span>
+      </div>
+      <div id="ck-list" class="ck-list" role="listbox" aria-label="Results"></div>
+      <div class="ck-foot"><span>↑/↓ move · Enter launch · Ctrl+K anytime</span><span>Be Happy &amp; Kind</span></div>
+    </div>
+  </div>
+  <a id="pk-full-desk" class="btn" href="/?v=26" title="Open the full-screen PK XP login screen">⊞ Fullscreen XP ↗</a>
+  <div id="pk-crt-flash" aria-hidden="true"></div>
+  <div class="pk-tour-vig" aria-hidden="true"></div>
+  <div class="pk-tour-grain" aria-hidden="true"></div>
+  <div class="pk-lbox pk-lbox-top" aria-hidden="true"><span class="pk-rec-stamp"><i class="pk-rec-dot"></i>REC &nbsp;·&nbsp; 60 FPS &nbsp;·&nbsp; PK-XP v2.026</span></div>
+  <div class="pk-lbox pk-lbox-bot" aria-hidden="true"></div>
+  <div id="pk-tour-lower" aria-hidden="true">
+    <div class="pk-lt-rule"></div>
+    <div class="pk-lt-name">PRADIPTA KHAN</div>
+    <div class="pk-lt-sub">DATA SCIENCE &nbsp;·&nbsp; SQL &nbsp;·&nbsp; AI &nbsp;·&nbsp; INTERACTIVE WEB</div>
+  </div>
+  <div id="pk-tour-hud" role="status" aria-live="polite">
+    <div class="pk-th-top">
+      <span id="pk-tour-step">01 / 07 · ESTABLISHING</span>
+      <span id="pk-tour-msg">Pradipta Khan (PK) — Data Science, SQL, AI &amp; interactive web engineering.</span>
+      <div class="pk-th-btns">
+        <button id="pk-tour-pause" class="pk-th-btn" type="button">Pause</button>
+        <button id="pk-tour-exit" class="pk-th-btn pk-th-exit" type="button">Esc / Exit</button>
+      </div>
+    </div>
+    <div class="pk-th-track" aria-label="Tour chapters">
+      <i id="pk-tour-prog"></i>
+      <div id="pk-ch-dots" class="pk-ch-dots"></div>
+    </div>
+  </div>
+  <div id="pk-tour-end-veil" class="veil" role="dialog" aria-modal="true" aria-label="Tour complete">
+    <div id="pk-tour-end">
+      <button id="pk-end-x" class="x" type="button" aria-label="Close">✕</button>
+      <h2>Tour Complete</h2>
+      <p>Be Happy &amp; Kind — where would you like to go next?</p>
+      <div class="pk-end-acts">
+        <button id="pk-end-room" class="pk-end-btn" type="button">Explore Room</button>
+        <button id="pk-end-asst" class="pk-end-btn primary" type="button">Open PK Assistant</button>
+        <button id="pk-end-boot" class="pk-end-btn" type="button">Launch Boot Manager</button>
+      </div>
+    </div>
+  </div>
   <div id="eggs"></div>
   <div id="tip"></div>
   <div id="toast" role="status"></div>
@@ -144,10 +524,60 @@
     <div class="nav"><button id="lb-prev" class="btn">‹ Previous</button><button id="lb-more" class="btn">More work on the computer ›</button><button id="lb-next" class="btn">Next ›</button></div>
   </div>
   <div id="rot">Turn your phone sideways for a bigger screen.<br>Best experienced on a laptop or desktop.</div>
-  <div id="note"><span>💻 Best experienced on a laptop or desktop. You're seeing the pocket version.</span><button id="note-x" aria-label="Dismiss">✕</button></div>
+  <div id="pk-boot-veil" aria-live="polite">
+    <div>
+      <div class="pk-bv-mark">PK<span class="pk-bv-xp">xp</span></div>
+      <div class="pk-bv-sub">Pradipta Khan · Data · AI · Engineering</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var v = document.getElementById('pk-boot-veil');
+      if (!v) return;
+      var done = false;
+      function dismiss() {
+        if (done) return; done = true;
+        v.classList.add('out');
+        setTimeout(function () { v.remove(); }, 650);
+      }
+      v.addEventListener('pointerdown', dismiss, { once: true });
+      addEventListener('keydown', dismiss, { once: true });
+      setTimeout(dismiss, 550);
+    })();
+  </script>
+  <div id="pk-spin-veil" class="veil" role="dialog" aria-modal="true" aria-label="PK-XP Boot Menu">
+    <div id="pk-ntldr">
+      <div class="nt-inner">
+        <div class="nt-head">
+          <span>PK-XP Boot Menu</span>
+          <button id="nt-x" class="nt-close" type="button" aria-label="Close">×</button>
+        </div>
+        <p class="nt-prompt">Please select the portfolio to start:</p>
+        <div class="nt-list" role="listbox" aria-label="Portfolios">
+          <button type="button" class="nt-row" data-idx="0" role="option" aria-selected="false">
+            <span>Pradipta Khan — Main Portfolio</span>
+            <span class="nt-dom">pradiptakhan.engineer</span>
+          </button>
+          <button type="button" class="nt-row" data-idx="1" role="option" aria-selected="false">
+            <span>Pradipta Khan — GitHub Archive</span>
+            <span class="nt-dom">pradipta2005.github.io</span>
+          </button>
+        </div>
+        <div class="nt-foot">
+          <span class="nt-status-wrap">
+            <span id="nt-status">Use ↑ ↓ to select, ENTER to open. Starting automatically in 4s</span>
+            <button id="nt-pause" class="nt-link" type="button">Pause</button>
+            <button id="nt-open-again" class="nt-link" type="button" hidden>Open again</button>
+          </span>
+          <button id="nt-to-lane" class="nt-link" type="button">Or open Résumé + Top Work ›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="note"><span>💻 Small screen? <a href="/?v=26">Open full PK XP ↗</a></span><button id="note-x" aria-label="Dismiss">✕</button></div>
   <div id="crt"><div class="glass"></div></div>
   <div id="fade"></div>
-  <noscript><p style="color:#fff">Kshitiz Mittal: PR &amp; Communications · Content &amp; Social Media. <a href="/" style="color:#9cf">Open the portfolio</a></p></noscript>
-  <script type="module" src="/room/room.js"></script>
+  <noscript><p style="color:#fff">Pradipta Khan: Data · AI · Engineering. <a href="/" style="color:#9cf">Open the portfolio</a></p></noscript>
+  <script type="module" src="/room/room.js?v=26"></script>
 </body>
 </html>

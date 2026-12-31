@@ -3,8 +3,9 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/room", "destination": "/room/index.html" },
     { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/hi/:slug", "destination": "/room" }
+    { "source": "/hi/:slug", "destination": "/room/index.html" }
   ],
   "functions": {
     "api/**/*.js": { "includeFiles": "{data/site.json,admin/embed.js}", "maxDuration": 15 }
@@ -26,6 +27,24 @@
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cache-Control", "value": "no-store" },
         { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src https:; frame-src https:; connect-src 'self'; font-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'" }
+      ]
+    },
+    {
+      "source": "/room/(.*)\\.(glb|jpg|jpeg|png|webp|pdf)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/data/(.*)\\.(jpg|jpeg|png|webp|pdf)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/data/(.*)\\.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=60, must-revalidate" }
       ]
     },
     {

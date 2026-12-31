@@ -490,3 +490,18 @@ html[data-tod="night"] .clock { color: #d4e2ff; }
   .login-off { font-size: 10px; zoom: 0.8; }
   .login-note { display: none; }
 }
+
+/* PK XP: harmless nostalgic BSOD parody & Konami taskbar pulse */
+#pk-bsod {
+  position: fixed; inset: 0; z-index: 99999; background: #0000aa; color: #fff;
+  font: 15px/1.6 Consolas, "Lucida Console", "Courier New", monospace;
+  display: grid; place-items: center; padding: 32px; cursor: pointer;
+}
+#pk-bsod .bsod-inner { max-width: 720px; }
+#pk-bsod .bsod-code { background: #aaa; color: #0000aa; display: inline-block; padding: 2px 8px; font-weight: bold; }
+#pk-bsod .bsod-dismiss { margin-top: 24px; color: #cfe2ff; }
+#taskbar.pk-sparkle { animation: pk-pulse 0.6s ease-in-out 4; }
+@keyframes pk-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.32) saturate(1.25); }
+}

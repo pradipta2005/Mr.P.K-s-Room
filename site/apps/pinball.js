@@ -1,4 +1,4 @@
-// Pinball: "Press Run" PR-campaign table for Kayzee XP.
+// Pinball: "Pipeline Run" Data & AI table for PK XP.
 // Three.js r187 renderer + a custom 2D physics solver on the table plane (fixed 1/1200 s substeps,
 // distance-based capsule collisions, moving flippers with angular-velocity transfer).
 // Table space: x 0..10 (left to right), y 0..21 (drain to top). Three space: X = x - 5, Z = 10.5 - y, Y up.
@@ -173,7 +173,7 @@ function makeSim(hooks) {
       const tg = L.targets[s.idx]; tg.down = true; s.active = false; add(500); g.bonus++; g.stats.targets++; fire('target', s.idx);
       if (L.targets.every((q) => q.down)) {
         g.mult = Math.min(5, g.mult + 1);
-        add(5000); fire('msg', ['PRESS RELEASE!', 'MULTIPLIER ' + g.mult + 'X'], 2); fire('sound', 'press');
+        add(5000); fire('msg', ['PIPELINE GREEN!', 'MULTIPLIER ' + g.mult + 'X'], 2); fire('sound', 'press');
         g.resetTargetsAt = g.t + 1.2;
       }
     } else if (vin > 4) fire('thud', vin);
@@ -465,7 +465,7 @@ function paintPlayfield(L) {
   };
   g.fillStyle = '#d8452f'; g.fillRect(X(bx - 2.25), Y(by - 0.55), 4.5 * S, 0.62 * S);
   g.fillStyle = '#a8321f'; g.fillRect(X(bx - 2.25), Y(by - 1.17), 4.5 * S, 0.06 * S);
-  dots('PRESS RUN', bx, by - 0.86, 4, '#ffffff');
+  dots('DATA RUN', bx, by - 0.86, 4, '#ffffff');
   dots('PRESS TOUR', bx, by - 1.6, 3, '#ffffff');
   // lane arrows and labels
   const arrow = (x, y, ang, col) => { g.save(); g.translate(X(x), Y(y)); g.rotate(-ang); g.fillStyle = col; g.beginPath(); g.moveTo(26, 0); g.lineTo(-14, -18); g.lineTo(-6, 0); g.lineTo(-14, 18); g.closePath(); g.fill(); g.restore(); };
@@ -818,7 +818,7 @@ export default {
         dmd.center('PAUSED', 3, 2); dmd.center(focused ? 'PRESS P OR CLICK' : 'CLICK TO RESUME', 22, 1, 2); key = 'p' + focused;
       } else if (g.state === 'attract') {
         const page = Math.floor(wall / 2.6) % 3;
-        if (page === 0) { dmd.center('PRESS RUN', 2, 2); dmd.center('A PR CAMPAIGN PINBALL', 23, 1, 2); }
+        if (page === 0) { dmd.center('DATA RUN', 2, 2); dmd.center('LATE-NIGHT DATA PINBALL', 23, 1, 2); }
         else if (page === 1) { dmd.center('SPACE TO PLAY', 3, 2); dmd.center('OR TAP THE TABLE', 23, 1, 2); }
         else { dmd.center('HIGH SCORE', 3, 1, 2); dmd.center(fmt(g.hi), 13, 2); }
         key = 'a' + page + g.hi;
@@ -952,8 +952,8 @@ export default {
       else if (a === 'keys') dialog('Controls', `<table class="pb-keys"><tr><td>Left flipper</td><td><kbd>Z</kbd> <kbd>Left Shift</kbd> <kbd>←</kbd></td></tr>
         <tr><td>Right flipper</td><td><kbd>/</kbd> <kbd>Right Shift</kbd> <kbd>→</kbd></td></tr><tr><td>Plunger</td><td>hold <kbd>Space</kbd> or <kbd>↓</kbd>, release</td></tr>
         <tr><td>Pause</td><td><kbd>P</kbd></td></tr><tr><td>New game</td><td><kbd>F2</kbd></td></tr><tr><td>Touch</td><td>tap left / right half; swipe down to plunge</td></tr></table>
-        <p>Drop all five <b>P-R-E-S-S</b> targets to raise the multiplier. Loop the left orbit for coverage; light it from an inlane for a super orbit.</p>`);
-      else if (a === 'about') dialog('About Pinball', `<p><b>Pinball: Press Run</b>, a PR-campaign table for Kayzee XP.</p><p>Original table, art and physics. A fan homage to classic desktop pinball; not affiliated with any operating-system vendor.</p>`);
+        <p>Drop all five <b>Q-U-E-R-Y</b> targets to raise the multiplier. Loop the left orbit for throughput; light it from an inlane for a super orbit.</p>`);
+      else if (a === 'about') dialog('About Pinball', `<p><b>Pinball: Data Run</b>, a late-night Data &amp; AI table for PK XP.</p><p>Original table, art and physics. A fan homage to classic desktop pinball; not affiliated with any operating-system vendor.</p>`);
     }
     function dialog(title, html) {
       setPaused(true);

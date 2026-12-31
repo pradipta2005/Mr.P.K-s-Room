@@ -679,7 +679,7 @@ export default {
         <li>A <b>golden apple</b> appears after every ${GOLD_EVERY} apples. It is worth up to <b>${GOLD_MAX}</b> points, fades fast and doesn't make you longer.</li>
         <li><b>P</b> or <b>Space</b> pauses. <b>F2</b> or <b>R</b> starts over.</li>
         <li><b>Wrap around edges</b> swaps the fence for a garden path: slide off one side and come back on the other.</li></ul>`);
-      else if (a === 'about') dialog('About Grass Snake', `<p><b>Grass Snake</b> for Kayzee XP.</p><p>Original pixel art and code, drawn in the browser. A fan homage to the classic grid snake puzzle; not affiliated with any phone or operating-system vendor.</p>`);
+      else if (a === 'about') dialog('About Grass Snake', `<p><b>Grass Snake</b> for PK XP.</p><p>Original pixel art and code, drawn in the browser. A fan homage to the classic grid snake puzzle; not affiliated with any phone or operating-system vendor.</p>`);
     }
     function dialog(title, html, buttons = [['OK', () => true]]) {
       setPaused(true);

@@ -4,8 +4,28 @@ import { h, setupRoot, statusbar } from './projects.kit.js';
 
 const MAX = { name: 40, from: 60, msg: 240 };
 const MINE_KEY = 'kz.gb.mine';
+const LOCAL_KEY = 'pk-xp-guestbook-local';
+const SEED_ENTRIES = [
+  {
+    id: 'pk-seed-welcome',
+    name: 'Pradipta Khan',
+    from: 'Howrah, West Bengal',
+    msg: 'Welcome to PK-XP! Leave a line if you dropped by. — Be Happy & Kind',
+    ts: Date.parse('2026-01-01T00:00:00Z'),
+  },
+];
 const DAY = 864e5;
 const LINK_RE = /https?:\/\/|www\./i;
+
+function readLocal() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+    return Array.isArray(v) ? v.filter((e) => e && typeof e.id === 'string' && typeof e.msg === 'string' && typeof e.ts === 'number') : [];
+  } catch (_) { return []; }
+}
+function writeLocal(list) {
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 50))); } catch (_) { /* ignore */ }
+}
 
 function readMine() {
   try {
@@ -34,9 +54,10 @@ export default {
     let alive = true;
     let entries = null;     // approved entries from the server (null = not loaded yet)
     let mine = readMine();  // this visitor's own entries that the server does not show (yet)
+    let localMode = false;
     let loadError = false;
     let sending = false;
-    let nick = 'Kayzee';
+    let nick = 'PK';
 
     // ---- the book
     const lead = h('p', { class: 'gb-lead' });
@@ -103,21 +124,29 @@ export default {
       if (entries !== null && !loadError) {
         const n = shown.length;
         const waiting = own.filter((e) => e.pending !== false).length;
-        status.set(0, (n === 1 ? '1 signature' : `${n} signatures`) + (waiting ? ', yours is waiting for approval' : ''));
+        const suffix = localMode ? ' · local preview' : (waiting ? ', yours is waiting for approval' : '');
+        status.set(0, (n === 1 ? '1 signature' : `${n} signatures`) + suffix);
       }
     }
 
-    // ---- load
+    // ---- load (tries real /api/guestbook first; falls back gracefully to local seed + localStorage)
     async function load() {
       loadError = false;
+      localMode = false;
       if (entries === null) render();
       let data = null;
       try {
         const r = await fetch('/api/guestbook', { headers: { Accept: 'application/json' } });
-        if (r.ok) data = await r.json();
+        if (r.ok && (r.headers.get('content-type') || '').includes('json')) data = await r.json();
       } catch (_) { data = null; }
       if (!alive) return;
-      if (!data || !Array.isArray(data.entries)) { loadError = true; render(); return; }
+      if (!data || !Array.isArray(data.entries)) {
+        localMode = true;
+        entries = [...readLocal(), ...SEED_ENTRIES];
+        render();
+        status.set(0, `${entries.length} ${entries.length === 1 ? 'signature' : 'signatures'} · offline preview`);
+        return;
+      }
       entries = data.entries.filter((e) => e && typeof e.id === 'string' && typeof e.msg === 'string');
       // Forget my own copies once the approved one arrives, or when they are too old to still be waiting.
       const ids = new Set(entries.map((e) => e.id));
@@ -175,9 +204,28 @@ export default {
         return;
       }
       if (data && Array.isArray(data.errors) && data.errors.length) return fail(data.errors.join(' '));
-      if (status_ === 503) return fail('The guestbook is not switched on yet. Please try again another day.');
       if (status_ === 429) return fail('That is a lot of signing in a short time. Please try again later.');
-      if (status_ === 0) return fail('Could not reach the guestbook. Check your connection and try again.');
+      // Offline / static server fallback (404, 503, network error, non-JSON): save cleanly to localStorage
+      if (status_ === 0 || status_ === 404 || status_ === 405 || status_ === 501 || status_ === 503 || !data) {
+        const localEntry = {
+          id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name: body.name,
+          from: body.from,
+          msg: body.msg,
+          ts: Date.now(),
+        };
+        const updated = [localEntry, ...readLocal()];
+        writeLocal(updated);
+        localMode = true;
+        entries = [...updated, ...SEED_ENTRIES];
+        msg.value = '';
+        count();
+        render();
+        book.scrollTop = 0;
+        ctx.sound && ctx.sound('ding');
+        status.set(0, 'Signed locally (offline preview)');
+        return;
+      }
       fail('The guestbook could not save that just now. Please try again in a moment.');
     }
 

@@ -1,4 +1,4 @@
-/* Kayzee XP: My Music (owner: music). Every selector is scoped to .app-music. */
+/* PK XP: My Music — YouTube Music player with nested folders. Every selector is scoped to .app-music. */
 .app-music {
   --mu-line: #d6d2c2;
   --mu-input: #7f9db9;
@@ -231,7 +231,7 @@
 @keyframes mu-eq { from { height: 2px; } to { height: 11px; } }
 @media (prefers-reduced-motion: reduce) { .app-music .mu-table tr.is-playing td.c-num .eq i { animation: none; } }
 
-/* per-row Spotify link */
+/* per-row YouTube Music link */
 .app-music .mu-rowlink {
   display: inline-grid; place-items: center; width: 22px; height: 18px; vertical-align: middle;
   color: #3a5f9e; border: 1px solid transparent; border-radius: 3px; text-decoration: none;
@@ -242,7 +242,7 @@
 
 .app-music .mu-empty { padding: 26px 20px; color: var(--mu-dim); text-align: center; line-height: 1.6; }
 
-/* ---------------------------------------------------------------- Spotify dock (official embed stays visible) */
+/* ---------------------------------------------------------------- YouTube Music dock */
 .app-music .mu-dock { flex: none; position: relative; padding: 10px 8px 6px; border-top: 1px solid #c9c5b3; box-shadow: inset 0 1px 0 #fff; }
 .app-music .mu-group {
   position: relative; border: 1px solid #d0d0bf; border-radius: 4px; padding: 11px 8px 8px;
@@ -258,7 +258,117 @@
 }
 .app-music .mu-group-note span { overflow: hidden; text-overflow: ellipsis; }
 .app-music .mu-group-note svg { flex: none; }
-.app-music .mu-embed { position: relative; height: 80px; border-radius: 12px; overflow: hidden; background: #282828; }
+/* ---------------------------------------------------------------- YouTube Music compact audio-first UI */
+.app-music .mu-plink.mu-sub { padding-left: 18px; }
+/* Real visible compact YT.Player docked in left sidebar (fixes Chrome/YouTube 1x1 offscreen block) */
+.app-music .mu-player-body { padding: 4px; background: #14161e; }
+.app-music .mu-audio-engine {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 100px;
+  overflow: hidden; border-radius: 3px; background: #000;
+}
+.app-music .mu-audio-engine iframe { display: block; width: 100%; height: 100%; border: 0; }
+.app-music .mu-err-overlay {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; padding: 8px; text-align: center;
+  background: linear-gradient(180deg, #1b2234, #111521); color: #e8eefc;
+}
+.app-music .mu-err-lbl { font-size: 10.5px; color: #ffd479; font-weight: bold; }
+.app-music .mu-err-btn {
+  padding: 3px 8px; border-radius: 3px; background: #2f6fd6; color: #fff;
+  font-size: 10.5px; font-weight: bold; text-decoration: none; border: 1px solid #6fa3ff;
+}
+.app-music .mu-err-btn:hover { background: #3d7ee6; }
+.app-music .mu-head.mu-head-compact {
+  flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  min-height: 60px; max-height: 76px;
+}
+.app-music .mu-cover.mu-cover-sm { width: 42px; height: 42px; flex: none; box-shadow: 1px 1px 0 rgba(0,0,0,.08); }
+.app-music .mu-head.mu-head-compact .mu-head-txt { flex: 1; min-width: 0; }
+.app-music .mu-head.mu-head-compact .mu-name { font-size: 16px; line-height: 1.15; margin: 0; }
+.app-music .mu-head.mu-head-compact .mu-meta { margin-top: 2px; font-size: 11px; }
+.app-music .mu-head.mu-head-compact .mu-listen { flex: none; height: 26px; padding: 0 10px; }
+
+/* Scrollable YouTube Music × XP track list with 40x40 thumbnails */
+.app-music .mu-listwrap {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  background: #fff; overscroll-behavior: contain; outline: none;
+}
+.app-music .mu-songlist { display: flex; flex-direction: column; padding: 4px 0; }
+.app-music .mu-songrow {
+  display: grid; grid-template-columns: 28px 42px minmax(0, 1fr) 46px 26px;
+  align-items: center; gap: 10px; padding: 6px 12px; cursor: pointer;
+  border-bottom: 1px solid #f2f2ed;
+}
+.app-music .mu-songrow:hover { background: var(--mu-hover); }
+.app-music .mu-songrow.cur { background: #e8f0fe; }
+.app-music .mu-songrow.cur .mu-sr-title { color: #0b3d91; }
+.app-music .mu-sr-num { text-align: right; color: #6f6d64; font-size: 11px; font-variant-numeric: tabular-nums; }
+.app-music .mu-sr-num .eq { display: none; height: 12px; align-items: flex-end; justify-content: flex-end; gap: 1px; }
+.app-music .mu-songrow.cur .mu-sr-num .n { display: none; }
+.app-music .mu-songrow.cur .mu-sr-num .eq { display: inline-flex; }
+.app-music .mu-sr-num .eq i { width: 3px; background: #2f6fd6; height: 4px; border-radius: 1px 1px 0 0; }
+.app-music .mu-sr-num .eq i:nth-child(2) { height: 9px; }
+.app-music .mu-sr-num .eq i:nth-child(3) { height: 6px; }
+.app-music .mu-songrow.is-playing .mu-sr-num .eq i { animation: mu-eq .9s ease-in-out infinite alternate; }
+.app-music .mu-songrow.is-playing .mu-sr-num .eq i:nth-child(2) { animation-duration: .7s; animation-delay: -.3s; }
+.app-music .mu-songrow.is-playing .mu-sr-num .eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -.6s; }
+.app-music .mu-sr-thumb {
+  width: 40px; height: 40px; border-radius: 4px; overflow: hidden; flex: none;
+  border: 1px solid #c9d2e2; background: linear-gradient(135deg, #e9eef8, #cdd9ef);
+  display: grid; place-items: center;
+}
+.app-music .mu-sr-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.app-music .mu-sr-info { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.app-music .mu-sr-title { font-weight: bold; font-size: 12px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-music .mu-sr-sub { font-size: 10.5px; color: #5f636e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-music .mu-sr-dur { text-align: right; font-size: 11px; color: #6f6d64; font-variant-numeric: tabular-nums; }
+.app-music .mu-now-art { border-radius: 3px; }
+.app-music .mu-now-art { border-radius: 3px; }
+
+/* Live interactive seekable timeline bar */
+.app-music .mu-seekbar-row {
+  display: flex; align-items: center; gap: 8px; padding: 0 2px 5px;
+}
+.app-music .mu-tl-time {
+  flex: none; min-width: 30px; font-size: 10px; color: #24365e; font-variant-numeric: tabular-nums;
+}
+.app-music .mu-tl-time.mu-tl-dur { text-align: right; }
+.app-music .mu-seek-range {
+  -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 5px; border-radius: 999px;
+  cursor: pointer; outline: none; margin: 0; transition: height .12s ease;
+  background: linear-gradient(90deg, #1f6ff0 0%, #3d95ff var(--pct, 0%), #c3cee2 var(--pct, 0%), #c3cee2 100%);
+  border: 1px solid #8ea4c8;
+}
+.app-music .mu-seek-range:hover { height: 7px; }
+.app-music .mu-seek-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #dce7f7 55%, #8fa9d3);
+  border: 1px solid #2b549a; box-shadow: 0 1px 2px rgba(0, 20, 70, .35);
+}
+.app-music .mu-seek-range::-moz-range-thumb {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #dce7f7 55%, #8fa9d3);
+  border: 1px solid #2b549a; box-shadow: 0 1px 2px rgba(0, 20, 70, .35);
+}
+
+/* Buffering pulse on Play button */
+.app-music .mu-play.is-buffering {
+  animation: mu-buf 0.9s ease-in-out infinite alternate;
+}
+@keyframes mu-buf { from { filter: brightness(1); } to { filter: brightness(1.22); } }
+
+/* Non-blocking error/fallback toast */
+.app-music .mu-toast {
+  flex: none; padding: 6px 12px; background: #fff9db; border-top: 1px solid #e6cb7a;
+  color: #3d3000; font-size: 11px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.app-music .mu-toast a { color: #0a4fc9; font-weight: bold; text-decoration: underline; }
+
+@media (max-width: 540px) {
+  .app-music .mu-head.mu-head-compact .mu-listen { padding: 0 8px; font-size: 10.5px; }
+  .app-music .mu-songrow { grid-template-columns: 20px 38px minmax(0, 1fr) 40px 22px; gap: 7px; padding: 6px 8px; }
+  .app-music .mu-sr-thumb { width: 38px; height: 38px; }
+}
 .app-music.is-fallback .mu-embed { height: 152px; }
 .app-music .mu-embed iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 12px; }
 .app-music .mu-embed-wait {

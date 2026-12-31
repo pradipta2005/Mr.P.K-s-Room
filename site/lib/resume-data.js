@@ -1,167 +1,150 @@
-// Structured résumé data for Kayzee XP (the on-screen CV and the About Me window).
-// Kept in step with the master CV (~/skill/cv/Kshitiz_Mittal_CV.tex). Only facts Kshitiz has given or published.
-// Deliberately excluded: phone number, any visa / immigration information.
-// Email and LinkedIn are NOT stored here: apps read them from ctx.site settings
-// (contactEmail, linkedin) so the admin panel stays the single source for contact details.
+// Structured résumé data for PK XP (the on-screen CV and the About Me window).
+// Kept in step with Pradipta_Khan_Resume_final.pdf (in site/data/ and site/room/).
+// Deliberately excluded: phone numbers and voice/speech APIs.
+// Contact links (website, github, linkedin, contactEmail) are also mirrored in site/data/site.json.
 
 export const resume = {
-  name: 'Kshitiz Mittal',
-  nickname: 'Kayzee',
-  tagline: 'PR & Communications | Content & Social Media | Brand Storytelling',
-  location: 'Dundalk, Co. Louth, Ireland',
+  name: 'Pradipta Khan',
+  nickname: 'PK',
+  tagline: 'Data · AI · Engineering',
+  motto: 'Be Happy & Kind',
+  location: 'Howrah, West Bengal, India',
 
   summary:
-    "PR and content graduate (BA Hons Digital Marketing and Public Relations, DkIT) and full-time Vice President for " +
-    "Student Engagement at DkIT Students' Union, representing 7,000 students. Sold 1,000 Freshers' Week tickets across " +
-    'four venues and raised student engagement 22% since July 2026. Plans the campaign, writes the copy, then shoots, ' +
-    'edits and colour grades the video.',
+    'B.Tech Computer Science Engineering (Data Science) student at NSHM Knowledge Campus, Durgapur (2022 – Jul 2026, CGPA: 7.91). ' +
+    'Data Science & Analytics Intern at ZIDIO Development (Aug – Nov 2024) and Data Science Trainee at Codes on Bytes. ' +
+    'Builds multi-tenant lakehouse platforms, multilingual AI systems, SQL warehouses, AutoML tools and serverless cloud pipelines.',
 
   // the numbers a reader should leave with (a strip under the summary)
   stats: [
-    { n: '7,000', l: 'students represented' },
-    { n: '1,000', l: "Freshers' Week tickets sold" },
-    { n: '+22%', l: 'student engagement since July 2026' },
-    { n: '600', l: 'Christmas party tickets on day one' },
+    { n: '7.91', l: 'B.Tech CGPA (Data Science)' },
+    { n: '13', l: 'shipped Data, AI & Web builds' },
+    { n: '89.7%', l: 'Samadhan Setu Top-1 accuracy' },
+    { n: '2.85s', l: 'DataFjord streaming AI query' },
   ],
 
   experience: [
     {
-      title: 'Vice President for Student Engagement',
-      org: "DkIT Students' Union",
-      location: 'Dundalk, Ireland',
-      dates: 'Jul 2026 - Present',
-      note: 'Full-time. Previously International Officer (part-time), Sep 2025 - Jun 2026.',
+      title: 'Data Science & Analytics Intern',
+      org: 'ZIDIO Development',
+      location: 'India',
+      dates: 'Aug 2024 - Nov 2024',
       bullets: [
-        'Lead student engagement for 7,000 students as DkIT moves towards university status; engagement is up 22% since July 2026.',
-        "Ran Freshers' Week across four venues on four dates and sold 1,000 tickets, from week passes to single-event tickets.",
-        'Sold 600 tickets on the first day of sales for the Christmas party and organised the DkIT Christmas Market with 30 vendors.',
-        'Planned and ran Destress, the pre-exam stress campaign, and No Means No, a consent campaign on sexual health and gender-based violence.',
-        "Shot and edited videos for DkIT Pastoral Care, the Health Unit and the mental health service, and produce the Students' Union's social content.",
-        "Sit on the institute's governing body and represent DkIT at AMLÉ, the national students' union.",
+        'Worked on data science and analytics workflows including data preparation, exploratory analysis and insight reporting.',
+        'Applied structured analytics practices to transform raw datasets into actionable business outputs.',
       ],
     },
     {
-      title: 'Marketing and Student Incubation Intern',
-      org: 'Regional Development Centre, DkIT',
-      location: 'Dundalk, Ireland',
-      dates: 'Jan 2025 - Aug 2025',
-      note: 'Eight-month third-year placement.',
+      title: 'Data Science Trainee',
+      org: 'Codes on Bytes',
+      location: 'India',
+      dates: 'Trainee',
       bullets: [
-        "Helped organise DkIT's student incubation programme and launched its marketing, interviewing 25+ student applicants.",
-        'Worked with five student businesses through a 12-week incubation phase and brought the teams to Cork; two went on to place in the national top seven.',
-      ],
-    },
-    {
-      title: 'Student Researcher',
-      org: 'N-TUTORR',
-      location: 'Dundalk, Ireland',
-      dates: 'Jun 2024 - Dec 2024',
-      bullets: [
-        'Researched the digital transformation of teaching and learning through surveys and case studies, and presented the findings to a national panel in Dublin.',
+        'Completed hands-on data science training covering analytical workflows, data modeling and practical problem solving.',
       ],
     },
   ],
 
-  ventures: [
-    {
-      title: 'Former Co-Founder',
-      org: 'Sharpz Studio',
-      location: 'Crossmaglen and Dundalk',
-      dates: 'Jan 2025 - Oct 2026',
-      bullets: [
-        'Doubled bookings across two barbershops and raised the repeat-customer rate.',
-        "Positioned the brand around men's mental health and ran community events to build its local profile.",
-        "Shot and edited the studio's photo and video content, and hired outside creators to scale its social output.",
-      ],
-    },
-    {
-      title: 'Former Co-Founder',
-      org: 'Canopy Coffee',
-      location: 'Newry, Northern Ireland',
-      dates: 'Jul 2026 - Oct 2026',
-      bullets: [
-        'Launched a roadside coffee trailer brand; average daily sales rose 48% from August to September 2026.',
-        'Pitched a Newry influencer agency and scoped a gifted collaboration with 5-10 local food and drink creators.',
-        "Automated daily sales reports from till data to the team's WhatsApp group, showing peak and dead hours.",
-      ],
-    },
-  ],
+  ventures: [],
 
   projects: [
     {
-      title: 'Ribbon Runway PR Campaign',
-      org: 'Breastcare by Alison',
-      location: 'Dundalk, Ireland',
-      dates: 'Mar 2024 - May 2024',
-      bullets: ['Wrote the press releases and promotional material, and planned ticket sales for the Ribbon Runway event.'],
+      title: 'DataFjord (Quarry / vektor-studio)',
+      org: 'Lakehouse & AI · Live on Vercel',
+      location: 'github.com/pradipta2005/vektor-studio',
+      dates: '2026',
+      bullets: ['Multi-tenant Medallion Lakehouse & AI Analytics Workbench with 2.85s uncached (0.68s cached) SSE AI pipeline, AST-guarded SQL+Python Compute Canvas, Live Pulse BI, AutoML and DAG Flow Engine.'],
     },
     {
-      title: 'SEO and Content',
-      org: 'Visit Things to Do',
-      location: 'Ireland',
-      dates: 'May 2024 - Nov 2024',
-      bullets: ['Moved the site from page three to page one of Google through on-page SEO and keyword work; produced drone footage and ran lead generation.'],
+      title: 'Samadhan Setu',
+      org: 'Solo · BharatGen Embeddathon (IIT Bombay)',
+      location: 'github.com/pradipta2005/samadhan-setu',
+      dates: '2026',
+      bullets: ['Zero-LLM multilingual civic grievance portal & triage dashboard: 89.71% Top-1, 89.05% Macro-F1, 95.59% cross-lingual Recall@3, and 19,300 offline PIN codes across 15+ Indian scripts using param2-embedding.'],
     },
     {
-      title: 'Campaign Intern',
-      org: 'Muchgrange Farm',
-      location: 'Greenore, Co. Louth',
-      dates: 'Feb 2026 - May 2026',
-      bullets: ["Campaign content and photography for the farm's open day."],
+      title: 'SQL DataWarehouse Project',
+      org: 'Data Engineering',
+      location: 'github.com/pradipta2005/SQL-DataWarehouse-Project',
+      dates: '2026',
+      bullets: ['SQL Server Medallion Architecture (Bronze, Silver, Gold) and Star Schema integrating CRM & ERP CSVs (250K+ rows) with 13+ SQL scripts.'],
     },
     {
-      title: 'Freelance Photographer and Videographer',
-      org: 'LéFotugrapher',
-      location: 'Ireland',
-      dates: '2013 - Present',
-      bullets: ['Event and brand shoots, including the JP Morgan x DkIT Business Society session, a Belfast barber conference, the DkIT 10K and Park Street Bistro.'],
+      title: 'Madhyamik AI',
+      org: 'EdTech & AI · Live on Render',
+      location: 'github.com/pradipta2005/madhyamik-AI-mitra',
+      dates: '2026',
+      bullets: ['Autonomous bilingual study companion with 10-year WBBSE PYQ bank (2016–2026), Interactive Blackboard Teacher, ~1.5–2.5s SSE streaming, and 33 automated tests.'],
+    },
+    {
+      title: 'PhonePe BI (Payment Failure Diagnostics)',
+      org: 'Fintech Analytics',
+      location: 'github.com/pradipta2005/payment-failure-diagnostics',
+      dates: '2026',
+      bullets: ['SQL payment failure diagnostics and Power BI KPI reporting across Recharge, Insurance, Loans, and Money Transfers (4 services, 6 SQL scripts).'],
+    },
+    {
+      title: 'Plotiva 2.0',
+      org: 'No-Code AutoML · Live on Streamlit',
+      location: 'github.com/pradipta2005/PLOTIVA-2.O',
+      dates: '2026',
+      bullets: ['No-code Data Science & AutoML workbench for dataset profiling, preprocessing, visualization, and supervised ML training.'],
+    },
+    {
+      title: 'AWS Serverless ETL Pipeline',
+      org: 'Cloud Data Engineering',
+      location: 'github.com/pradipta2005/AWS-ETL-Pipeline',
+      dates: '2026',
+      bullets: ['Event-driven serverless ETL pipeline orchestrated with Amazon S3, AWS Lambda, AWS Glue and Amazon Athena.'],
+    },
+    {
+      title: 'Lego Explorer · Order Analysis · Behavior EDA',
+      org: 'Analytics & BI',
+      location: 'github.com/pradipta2005',
+      dates: '2026',
+      bullets: ['MySQL + Power BI historical LEGO analysis, SQL menu/basket analytics with CTEs & window functions, and Python/Pandas/Seaborn customer cohort EDA.'],
+    },
+    {
+      title: 'Career AI · CarValue Pro · Client Portfolio',
+      org: 'ML & Web',
+      location: 'github.com/pradipta2005',
+      dates: '2025 - 2026',
+      bullets: ['Gemini-powered career suite on Render, Flask vehicle valuation regression API (10K+ records), and responsive editorial photography portfolio on Vercel.'],
     },
   ],
 
-  // older roles, one line each
-  earlier: [
-    'Content Creator and Drone Pilot, Eco Energy Improvements (Feb 2023 - Oct 2023)',
-    'Marketing Communications Consultant, Mini India, Dublin (Feb 2023 - Oct 2023)',
-  ],
+  earlier: [],
 
   education: [
     {
-      title: 'BA (Hons) Digital Marketing and Public Relations',
-      org: 'Dundalk Institute of Technology (DkIT)',
-      location: 'Dundalk, Ireland',
-      dates: 'Sep 2022 - Oct 2026',
-      note: 'Second Class Honours (69%) at Level 8; First Class Honours (77%) at Level 7.',
-    },
-    {
-      title: 'Senior Secondary Certificate (CBSE Class XII)',
-      org: 'Kendriya Vidyalaya Dirang',
-      location: 'Arunachal Pradesh, India',
-      dates: 'May 2021',
+      title: 'B.Tech in Computer Science Engineering (Data Science)',
+      org: 'NSHM Knowledge Campus, Durgapur',
+      location: 'Durgapur, West Bengal, India',
+      dates: '2022 - Jul 2026',
+      note: 'CGPA: 7.91',
     },
   ],
 
   skills: [
-    { label: 'PR and campaigns', items: ['press releases', 'media relations', 'campaign planning', 'event PR and ticketed events', 'influencer outreach', 'stakeholder engagement'] },
-    { label: 'Content and video', items: ['short-form video (Reels, TikTok)', 'filming and editing', 'colour grading in DaVinci Resolve', 'photography', 'drone filming', 'poster and carousel design'] },
-    { label: 'Digital and social', items: ['Meta Ads Manager', 'LinkedIn Ads', 'on-page SEO', 'Google Analytics', 'Google Search Console', 'Google Business Profile', 'Mailchimp'] },
-    { label: 'AI and automation', items: ['prompt design', 'AI-assisted content workflows', 'automated reporting', 'web tools built with AI coding agents (this site included)'] },
-    { label: 'Tools and languages', items: ['DaVinci Resolve', 'Adobe Creative Suite', 'Procreate', 'Notion', 'English', 'Hindi'] },
+    { label: 'Data & Lakehouse', items: ['SQL Server / T-SQL', 'MySQL', 'DuckDB', 'Medallion Architecture', 'Star Schema', 'Power BI & DAX'] },
+    { label: 'Cloud & ETL', items: ['Amazon S3', 'AWS Lambda', 'AWS Glue', 'Amazon Athena', 'Serverless ETL'] },
+    { label: 'AI & ML', items: ['Python', 'Pandas', 'Scikit-learn', 'Gemini Flash', 'param2-embedding', 'Multilingual NLP', 'AutoML'] },
+    { label: 'Backend & Web', items: ['FastAPI', 'Flask', 'Express', 'Streamlit', 'Supabase PostgreSQL RLS', 'Next.js 14', 'React', 'TypeScript'] },
   ],
-  // kept for older callers
-  tools: ['DaVinci Resolve (colour grading)', 'Adobe Creative Suite', 'Meta Ads Manager', 'LinkedIn Ads', 'Google Analytics', 'Google Search Console', 'Mailchimp', 'Notion', 'Procreate'],
-  languages: ['English', 'Hindi'],
-  interests: [],
+  tools: ['FastAPI', 'DuckDB', 'Supabase PostgreSQL', 'Next.js 14', 'SQL Server', 'Power BI', 'AWS S3 / Lambda / Glue / Athena', 'Gemini Flash'],
+  languages: ['English', 'Bengali', 'Hindi'],
+  interests: ['Be Happy & Kind'],
 
-  // Short, CV-backed highlight cards (About Me window)
+  // Short highlight cards (About Me window)
   highlights: [
-    { key: 'su', title: "Vice President, DkIT Students' Union", text: "Leads engagement for 7,000 students. Sold 1,000 Freshers' Week tickets; engagement up 22% since July 2026." },
-    { key: 'canopy', title: 'Former co-founder, Canopy Coffee', text: 'Roadside coffee trailer in Newry. Average daily sales up 48% from August to September 2026.' },
-    { key: 'sharpz', title: 'Former co-founder, Sharpz Studio', text: 'Doubled bookings across two barbershops and grew the repeat-customer rate.' },
-    { key: 'research', title: 'Presented to a national panel', text: 'N-TUTORR student researcher on the digital transformation of teaching, presented in Dublin.' },
+    { key: 'lakehouse', title: 'DataFjord (vektor-studio)', text: 'Multi-tenant Medallion Lakehouse & AI Analytics Workbench with 2.85s streaming AI queries (DuckDB, FastAPI, Supabase RLS, Next.js).' },
+    { key: 'ai', title: 'Samadhan Setu', text: 'BharatGen Embeddathon (IIT Bombay) zero-LLM multilingual civic grievance portal: 89.71% Top-1 across 15+ Indian scripts.' },
+    { key: 'cloud', title: 'SQL DWH & AWS ETL', text: '250K+ row CRM/ERP Medallion Star Schema warehouse and serverless S3 -> Lambda -> Glue -> Athena ingestion pipeline.' },
+    { key: 'automl', title: 'Plotiva 2.0 & BI Suite', text: 'No-code Streamlit AutoML workbench, PhonePe BI diagnostics, Lego Explorer, Order Analysis and Behavior EDA.' },
   ],
 
-  // Chips for the About Me window (all from the CV skills section)
-  chips: ['Press releases', 'Media relations', 'Campaign planning', 'Event PR', 'Ticketed events', 'Influencer outreach', 'Short-form video', 'Video editing', 'Colour grading', 'Photography', 'Drone filming', 'On-page SEO', 'Paid social', 'DaVinci Resolve', 'Adobe Creative Suite', 'Meta Ads Manager'],
+  // Chips for the About Me window
+  chips: ['FastAPI', 'DuckDB', 'Supabase', 'PostgreSQL RLS', 'Next.js 14', 'Gemini Flash', 'param2-embedding', 'Medallion Lakehouse', 'Star Schema', 'SQL Server', 'Power BI', 'AutoML', 'AWS S3', 'AWS Lambda', 'AWS Glue', 'Amazon Athena', 'Be Happy & Kind'],
 };
 
 export default resume;

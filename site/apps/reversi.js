@@ -1025,7 +1025,7 @@ export default {
         <li>No legal move? Your turn is <b>passed</b>. When neither side can move, the game is over.</li>
         <li>Corners can never be flipped back. They are worth fighting for.</li></ul>
         <p class="rv-keys"><b>Mouse / touch:</b> click or tap a square. <b>Keyboard:</b> arrow keys move the cursor, Enter or Space places a disc, F2 new game, Ctrl+Z undo, H shows or hides legal moves.</p>`, [['OK', () => true]], true);
-      else if (a === 'about') dialog('About Reversi', `<p><b>Reversi</b> for Kayzee XP.</p><p>Original art and code. The game itself is a public-domain classic from the 1880s; this version is not affiliated with any operating-system vendor.</p>`);
+      else if (a === 'about') dialog('About Reversi', `<p><b>Reversi</b> for PK XP.</p><p>Original art and code. The game itself is a public-domain classic from the 1880s; this version is not affiliated with any operating-system vendor.</p>`);
     }
     function dialog(title, html, buttons = [['OK', () => true]], wide) {
       modal.innerHTML = `<div class="rv-dlg${wide ? ' rv-wide' : ''}" role="dialog" aria-label="${title}"><div class="rv-dlg-t">${title}</div><div class="rv-dlg-b">${html}</div><div class="rv-dlg-f"></div></div>`;

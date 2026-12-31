@@ -249,7 +249,7 @@ export const KIT_CSS = `
 
 /* ---------------------------------------------------------------- thumbnails */
 .kx .kx-thumb { display: block; flex: none; overflow: hidden; background: #dfe7f5; }
-.kx .kx-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kx .kx-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 .kx .kx-thumb canvas { display: block; }
 
 /* ---------------------------------------------------------------- explorer content area */

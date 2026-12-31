@@ -297,7 +297,7 @@ export function addressbar({ icon = 'folder', value = '', editable = false, onGo
 
 // ------------------------------------------------------------------ message box (modal within the app root)
 // returns Promise<buttonIndex | -1 (closed)>
-export function msgbox(root, { title = 'Kayzee XP', text = '', html = null, icon = 'info32', buttons = ['OK'], defaultIndex = 0, sound } = {}) {
+export function msgbox(root, { title = 'PK XP', text = '', html = null, icon = 'info32', buttons = ['OK'], defaultIndex = 0, sound } = {}) {
   return new Promise((resolve) => {
     const prevFocus = document.activeElement;
     const shield = h('div', { class: 'kx-modal-shield' });
@@ -384,7 +384,7 @@ export function detectType(p) {
   return 'page';
 }
 
-export function fakeUrl(id) { return id ? `http://www.kayzee.xp/projects/${id}` : 'http://www.kayzee.xp/'; }
+export function fakeUrl(id) { return id ? `http://www.pk.xp/projects/${id}` : 'http://www.pk.xp/'; }
 
 export function visibleProjects(site) {
   return ((site && site.projects) || []).filter((p) => p && p.visible !== false && p.id);
@@ -468,33 +468,33 @@ export function projectThumb(p, w = 120, h = 90, type = detectType(p)) {
     g.lineTo(inner.x + inner.w, inner.y + inner.h); g.closePath(); g.fill();
     g.fillStyle = '#ffcf2e'; g.beginPath(); g.arc(inner.x + inner.w * 0.78, inner.y + inner.h * 0.3, inner.h * 0.12, 0, Math.PI * 2); g.fill();
   } else {
-    // title text inside the page (wraps; long words are cut with an ellipsis)
-    const title = String(p.title || 'Untitled');
-    g.fillStyle = '#1b2a4a';
-    const fs = Math.max(8, Math.round(h * 0.115));
-    g.font = `bold ${fs}px Tahoma, Verdana, sans-serif`;
-    g.textBaseline = 'top';
-    const fit = (t) => { if (g.measureText(t).width <= inner.w) return t; while (t.length > 1 && g.measureText(t + '…').width > inner.w) t = t.slice(0, -1); return t + '…'; };
-    const words = title.split(/\s+/); const lines = []; let line = '';
-    for (const wd of words) {
-      const t = line ? line + ' ' + wd : wd;
-      if (g.measureText(t).width > inner.w && line) { lines.push(line); line = wd; } else line = t;
+    // understated mini browser wireframe (no oversized text duplicating the real title beside it)
+    const pad = Math.max(4, inner.w * 0.06);
+    const ux = inner.x + pad, uw = inner.w - pad * 2;
+    const cat = String(p.category || '').toUpperCase().slice(0, 18);
+    // subtle address pill
+    g.fillStyle = '#eef2f9'; g.fillRect(ux, inner.y + pad * 0.6, uw, Math.max(4, inner.h * 0.13));
+    // category micro-label
+    if (cat && inner.w >= 76) {
+      g.fillStyle = '#5a73a6';
+      g.font = `bold ${Math.max(7, Math.round(h * 0.068))}px Tahoma, Verdana, sans-serif`;
+      g.textBaseline = 'top';
+      g.fillText(cat, ux, inner.y + inner.h * 0.28);
     }
-    if (line) lines.push(line);
-    const lh = fs * 1.18;
-    const maxLines = Math.max(1, Math.min(3, Math.floor((inner.h * 0.78) / lh)));
-    lines.slice(0, maxLines).forEach((ln, i) => {
-      let t = ln;
-      if (i === maxLines - 1 && lines.length > maxLines) t = fit(ln + ' ' + lines[i + 1]);
-      g.fillText(fit(t), inner.x, inner.y + i * lh);
+    // abstract mini chart / content layout
+    const y0 = inner.y + inner.h * 0.45;
+    g.fillStyle = '#dbe4f3';
+    g.fillRect(ux, y0, uw * 0.42, inner.h * 0.42);
+    g.fillStyle = c2;
+    const bw = Math.max(4, (uw * 0.34) / 4);
+    [0.35, 0.65, 0.5, 0.85].forEach((frac, i) => {
+      const bh = inner.h * 0.34 * frac;
+      g.fillRect(ux + 3 + i * (bw + 2), y0 + inner.h * 0.38 - bh, bw, bh);
     });
-    const used = Math.min(lines.length, maxLines) * lh + 3;
-    // abstract content lines
     g.fillStyle = '#cfd6e2';
-    for (let i = 0; i < 3; i++) {
-      const ly = inner.y + used + i * Math.max(3, h * 0.045);
-      if (ly + 2 > inner.y + inner.h) break;
-      g.fillRect(inner.x, ly, inner.w * (i === 2 ? 0.55 : 0.92), Math.max(1.5, h * 0.022));
+    for (let i = 0; i < 4; i++) {
+      const ly = y0 + i * Math.max(5, inner.h * 0.11);
+      g.fillRect(ux + uw * 0.48, ly, uw * (i % 2 ? 0.38 : 0.50), Math.max(2, h * 0.032));
     }
   }
   // category badge voxel strip at the bottom-right
