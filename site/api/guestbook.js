@@ -11,10 +11,10 @@ const LINK_RE = /https?:\/\/|www\./i;
 
 async function notifyResend(entry) {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return;
+  if (!key) return false;
   const to = (process.env.GUESTBOOK_TO_EMAIL || process.env.CONTACT_TO || 'pradiptakhan005@gmail.com')
     .split(',').map((s) => s.trim()).filter(Boolean);
-  if (!to.length) return;
+  if (!to.length) return false;
   const lines = [
     `Name: ${entry.name}`,
     ...(entry.from ? [`From: ${entry.from}`] : []),
@@ -32,9 +32,12 @@ async function notifyResend(entry) {
         text: lines.join('\n') + '\n',
       }),
     }, 5000);
-    if (!r.ok) console.error('[api/guestbook] resend', r.status, (await r.text()).slice(0, 200));
+    if (r.ok) return true;
+    console.error('[api/guestbook] resend', r.status, (await r.text()).slice(0, 200));
+    return false;
   } catch (e) {
     console.error('[api/guestbook] resend failed', e?.message);
+    return false;
   }
 }
 
@@ -64,12 +67,13 @@ export default async function handler(req, res) {
   if (LINK_RE.test(msg) || LINK_RE.test(name) || LINK_RE.test(from)) errors.push('Links are not allowed in the guestbook. Please take the web address out and sign again.');
   if (errors.length) return send(res, 400, { ok: false, error: 'validation_failed', errors });
 
+  let limited = null;
+  let entry = { ...fresh, ok: true };
+  let stored = false;
   try {
     let auto = false;
     try { auto = (await getSite()).settings?.guestbookAuto === true; } catch { auto = false; }
     const who = ipHash(req);
-    let limited = null;
-    let entry = null;
     await updateDoc('guestbook', EMPTY_GUESTBOOK, (doc) => {
       const entries = listOf(doc, 'entries').filter(Boolean);
       const mine = entries.filter((e) => e.ipHash === who && now - e.ts < DAY);
@@ -84,26 +88,32 @@ export default async function handler(req, res) {
       entry = { ...fresh, ok: auto, ipHash: who };
       return { entries: [entry, ...entries].slice(0, LIMITS.gbEntries) };
     });
-    if (limited) {
-      const message = limited.error === 'slow_down' ? 'You just signed. Give it half a minute before signing again.' : 'You have already signed a few times today. Come back tomorrow.';
-      return send(res, 429, { ok: false, ...limited, errors: [message] }, { 'Retry-After': String(limited.retryAfter) });
-    }
-    await notifyResend(entry);
-    send(res, 200, { ok: true, pending: !entry.ok, entry: publicEntry(entry) });
+    stored = true;
   } catch (e) {
-    console.error('[api/guestbook]', e?.message);
-    const { status, body } = storageError(e);
-    send(res, status, body);
+    console.warn('[api/guestbook] storage unavailable, continuing with email notify only:', e?.message);
+    stored = false;
   }
+
+  if (limited) {
+    const message = limited.error === 'slow_down' ? 'You just signed. Give it half a minute before signing again.' : 'You have already signed a few times today. Come back tomorrow.';
+    return send(res, 429, { ok: false, ...limited, errors: [message] }, { 'Retry-After': String(limited.retryAfter) });
+  }
+
+  const emailed = await notifyResend(entry);
+  if (!stored && !emailed && !process.env.RESEND_API_KEY) {
+    const { status, body } = storageError(Object.assign(new Error('storage_not_configured'), { code: 'storage_not_configured' }));
+    return send(res, status, body);
+  }
+  send(res, 200, { ok: true, pending: stored ? !entry.ok : false, stored, emailed, entry: publicEntry(entry) });
 }
 
 async function list(res) {
   try {
     const entries = listOf(await getDoc('guestbook', EMPTY_GUESTBOOK), 'entries')
       .filter((e) => e && e.ok === true).slice(0, LIMITS.gbPublic).map(publicEntry);
-    send(res, 200, { entries });
+    send(res, 200, { entries, stored: true });
   } catch (e) {
-    console.error('[api/guestbook]', e?.message);
-    send(res, 500, { error: 'guestbook_unavailable', entries: [] });
+    console.warn('[api/guestbook] list storage unavailable:', e?.message);
+    send(res, 200, { entries: [], stored: false });
   }
 }
