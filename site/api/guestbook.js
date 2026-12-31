@@ -1,13 +1,42 @@
 // GET  /api/guestbook -> { entries: [{id, name, from, msg, ts}] } approved entries, newest first (max 100)
 // POST /api/guestbook {name, from?, msg, website (honeypot)} -> { ok:true, pending, entry }
 import { getDoc, getSite, updateDoc } from './_lib/store.js';
-import { send, methodNotAllowed, jsonBody, isJson, sameOrigin } from './_lib/http.js';
+import { send, methodNotAllowed, jsonBody, isJson, sameOrigin, fetchT } from './_lib/http.js';
 import { EMPTY_GUESTBOOK, LIMITS, oneLine, randomBase36, ipHash, publicEntry, listOf, storageError } from './_lib/visitors.js';
 
 const DAY = 864e5;
 const PER_DAY = 3;
 const GAP_MS = 30_000;
 const LINK_RE = /https?:\/\/|www\./i;
+
+async function notifyResend(entry) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return;
+  const to = (process.env.GUESTBOOK_TO_EMAIL || process.env.CONTACT_TO || 'pradiptakhan005@gmail.com')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  if (!to.length) return;
+  const lines = [
+    `Name: ${entry.name}`,
+    ...(entry.from ? [`From: ${entry.from}`] : []),
+    `Message: ${entry.msg}`,
+    `Time: ${new Date(entry.ts).toISOString()}`,
+  ];
+  try {
+    const r = await fetchT('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: process.env.CONTACT_FROM || 'PK XP <onboarding@resend.dev>',
+        to,
+        subject: `New PK-XP Guestbook Entry from ${entry.name}`,
+        text: lines.join('\n') + '\n',
+      }),
+    }, 5000);
+    if (!r.ok) console.error('[api/guestbook] resend', r.status, (await r.text()).slice(0, 200));
+  } catch (e) {
+    console.error('[api/guestbook] resend failed', e?.message);
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method === 'GET' || req.method === 'HEAD') return list(res);
@@ -59,6 +88,7 @@ export default async function handler(req, res) {
       const message = limited.error === 'slow_down' ? 'You just signed. Give it half a minute before signing again.' : 'You have already signed a few times today. Come back tomorrow.';
       return send(res, 429, { ok: false, ...limited, errors: [message] }, { 'Retry-After': String(limited.retryAfter) });
     }
+    await notifyResend(entry);
     send(res, 200, { ok: true, pending: !entry.ok, entry: publicEntry(entry) });
   } catch (e) {
     console.error('[api/guestbook]', e?.message);
