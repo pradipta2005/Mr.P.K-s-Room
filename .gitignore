@@ -22,3 +22,10 @@ room/__pycache__/
 # old working copies
 room/*.v[0-9].py
 room/web-*
+
+# local-only source backups & agent skills (kept on disk, not pushed to repo)
+room/be_kind.png
+site/room/_backup_proj/
+media/project_images/
+.agents/
+skills-lock.json
