@@ -448,17 +448,24 @@ export function createWM(stage) {
       const sx = e.clientX, sy = e.clientY, r0 = { ...this.rect };
       this.dragging = true; hold(true);
       document.documentElement.classList.add('kz-dragging');
+      let rafMove = 0, lastX = sx, lastY = sy;
       const move = (ev) => {
-        this.rect.x = Math.round(r0.x + ev.clientX - sx); this.rect.y = Math.round(r0.y + ev.clientY - sy);
-        this.clampRect(this.rect);
-        if (!this.anim) this.applyPose(this.restPose());
+        lastX = ev.clientX; lastY = ev.clientY;
+        if (rafMove) return;
+        rafMove = requestAnimationFrame(() => {
+          rafMove = 0;
+          this.rect.x = Math.round(r0.x + lastX - sx); this.rect.y = Math.round(r0.y + lastY - sy);
+          this.clampRect(this.rect);
+          if (!this.anim) this.applyPose(this.restPose());
+        });
       };
       const up = () => {
+        if (rafMove) { cancelAnimationFrame(rafMove); rafMove = 0; }
         tb.removeEventListener('pointermove', move); tb.removeEventListener('pointerup', up); tb.removeEventListener('pointercancel', up);
         this.dragging = false; hold(false);
         document.documentElement.classList.remove('kz-dragging');
       };
-      tb.addEventListener('pointermove', move); tb.addEventListener('pointerup', up); tb.addEventListener('pointercancel', up);
+      tb.addEventListener('pointermove', move, { passive: true }); tb.addEventListener('pointerup', up); tb.addEventListener('pointercancel', up);
     }
     startResize(e, dir) {
       if (e.button !== 0 || this.state === 'max') return;
@@ -469,25 +476,32 @@ export function createWM(stage) {
       const sx = e.clientX, sy = e.clientY, r0 = { ...this.rect };
       this.resizing = true; hold(true);
       document.documentElement.classList.add('kz-dragging');
+      let rafRes = 0, lastX = sx, lastY = sy;
       const move = (ev) => {
-        const dx = Math.round(ev.clientX - sx), dy = Math.round(ev.clientY - sy);
-        let { x, y, w, h } = r0;
-        if (dir.includes('e')) w = r0.w + dx;
-        if (dir.includes('s')) h = r0.h + dy;
-        if (dir.includes('w')) { w = r0.w - dx; }
-        if (dir.includes('n')) { h = r0.h - dy; }
-        w = Math.max(this.min.w, Math.min(w, vw())); h = Math.max(this.min.h, Math.min(h, workH()));
-        if (dir.includes('w')) x = r0.x + (r0.w - w);
-        if (dir.includes('n')) { y = r0.y + (r0.h - h); if (y < 0) { h += y; y = 0; } }
-        this.rect = { x, y, w, h };
-        this.applySize();
+        lastX = ev.clientX; lastY = ev.clientY;
+        if (rafRes) return;
+        rafRes = requestAnimationFrame(() => {
+          rafRes = 0;
+          const dx = Math.round(lastX - sx), dy = Math.round(lastY - sy);
+          let { x, y, w, h } = r0;
+          if (dir.includes('e')) w = r0.w + dx;
+          if (dir.includes('s')) h = r0.h + dy;
+          if (dir.includes('w')) { w = r0.w - dx; }
+          if (dir.includes('n')) { h = r0.h - dy; }
+          w = Math.max(this.min.w, Math.min(w, vw())); h = Math.max(this.min.h, Math.min(h, workH()));
+          if (dir.includes('w')) x = r0.x + (r0.w - w);
+          if (dir.includes('n')) { y = r0.y + (r0.h - h); if (y < 0) { h += y; y = 0; } }
+          this.rect = { x, y, w, h };
+          this.applySize();
+        });
       };
       const up = () => {
+        if (rafRes) { cancelAnimationFrame(rafRes); rafRes = 0; }
         g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
         this.resizing = false; hold(false);
         document.documentElement.classList.remove('kz-dragging');
       };
-      g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+      g.addEventListener('pointermove', move, { passive: true }); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
     }
   }
 

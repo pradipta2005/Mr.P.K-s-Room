@@ -265,8 +265,9 @@ html.kz-dragging, html.kz-dragging * { user-select: none !important; -webkit-use
 }
 #start:focus-visible { outline: 1px dotted #fff; outline-offset: -5px; }
 .tasks { flex: 1 1 auto; min-width: 0; overflow: hidden; }
-.task { flex: 0 1 236px; min-width: 44px; width: auto; cursor: inherit; outline: none; }
+.task { flex: 0 1 236px; min-width: 44px; width: auto; cursor: inherit; outline: none; transition: transform .1s ease, opacity .12s ease; }
 .task:hover:not(.active) { background: linear-gradient(180deg, #74aaff 0%, #5094ff 12%, #4686f8 50%, #3f7ff2 88%, #3672e6 100%); }
+.task:active { transform: translateY(1px); }
 .task:focus-visible { outline: 1px dotted #fff; outline-offset: -4px; }
 .tray .tico { display: grid; place-items: center; width: 20px; height: 22px; padding: 0; margin: 0; border: 0; background: none; border-radius: 2px; cursor: inherit; position: relative; outline: none; }
 .tray .tico:hover, .tray .tico.on { background: rgba(255,255,255,.16); }

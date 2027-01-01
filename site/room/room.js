@@ -703,14 +703,23 @@ function parkPose() {   // tightly frame the CRT glass & bezel so background wal
   return { pos, look: screenCenter.clone(), fov: 2 * Math.atan(th) / D2R };
 }
 function setFov(f) { camera.fov = f; camera.updateProjectionMatrix(); }
+const _crtCorner = new THREE.Vector3();
 function placeCrt() {
-  const hw = meta.screen.w / 2, hh = meta.screen.h / 2, c = [];
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) c.push(new THREE.Vector3(screenCenter.x + sx * hw, screenCenter.y + sy * hh, screenCenter.z).project(camera));
-  const xs = c.map((v) => (v.x + 1) / 2 * innerWidth), ys = c.map((v) => (1 - v.y) / 2 * innerHeight);
+  const hw = meta.screen.w / 2, hh = meta.screen.h / 2;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      _crtCorner.set(screenCenter.x + sx * hw, screenCenter.y + sy * hh, screenCenter.z).project(camera);
+      const x = (_crtCorner.x + 1) / 2 * innerWidth;
+      const y = (1 - _crtCorner.y) / 2 * innerHeight;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
   // Inset slightly inside the matte CRT bezel so zero sky pixels or rounded corners bleed past the frame
   const inset = 2;
-  const l = Math.round(Math.min(...xs)) + inset, t = Math.round(Math.min(...ys)) + inset;
-  const w = Math.max(100, Math.round(Math.max(...xs) - l) - inset), h = Math.max(80, Math.round(Math.max(...ys) - t) - inset);
+  const l = Math.round(minX) + inset, t = Math.round(minY) + inset;
+  const w = Math.max(100, Math.round(maxX - l) - inset), h = Math.max(80, Math.round(maxY - t) - inset);
   Object.assign(crt.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' });
   fitIframe(w, h);
 }
@@ -729,7 +738,7 @@ function siteUrl(target) {
   if (target) { u.searchParams.set('open', target.id); if (target.args && target.args.shuffle) u.searchParams.set('shuffle', '1'); }
   else u.searchParams.set('desktop', '1');
   u.searchParams.set('room', '1');
-  u.searchParams.set('v', '26');
+  u.searchParams.set('v', '29');
   return u.pathname + u.search;
 }
 function tellSite(target) {
@@ -799,8 +808,11 @@ addEventListener('pointermove', (e) => {
   if (!pendingMove && hover) setHover(null);
   kick();
 }, { passive: true });
+let _pdX = 0, _pdY = 0;
+addEventListener('pointerdown', (e) => { _pdX = e.clientX; _pdY = e.clientY; }, { passive: true });
 addEventListener('click', (e) => {
   if (zoomed || zoom || e.target !== renderer.domElement) return;
+  if (Math.hypot(e.clientX - _pdX, e.clientY - _pdY) > 6) return; // ignore accidental clicks after dragging
   const k = pick(e.clientX, e.clientY);
   if (k && ACT[k]) { found(k); ACT[k].run(); }
 });
@@ -830,15 +842,20 @@ addEventListener('keydown', (e) => {
   else if (lb.classList.contains('on')) { if (e.key === 'ArrowLeft') openArt(artIdx - 1); else if (e.key === 'ArrowRight') openArt(artIdx + 1); }
   else if (!zoomed && !lane.classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) enter(false);
 });
+let _resizeRaf = 0;
 addEventListener('resize', () => {
-  const d = pickDpr();
-  if (d !== DPR) { DPR = d; renderer.setPixelRatio(d); composer.setPixelRatio(d); dustMat.uniforms.uDpr.value = d; glowMat.uniforms.uDpr.value = d; }
-  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
-  bloom.setSize(innerWidth / 2, innerHeight / 2); finish.uniforms.uRes.value.set(innerWidth, innerHeight); fitFov();
-  if (zoomed) { const p = parkPose(); camera.up.copy(UP); setFov(p.fov); camera.position.copy(p.pos); camera.lookAt(p.look); camera.updateMatrixWorld(); placeCrt(); crtMat.uniforms.uBlank.value = 0; revealAt = performance.now() - 500; }
-  else if (zoom) { zoom.fovTo = zoom.dir === 'in' ? parkPose().fov : roomFov(); }
-  kick();
-});
+  if (_resizeRaf) return;
+  _resizeRaf = requestAnimationFrame(() => {
+    _resizeRaf = 0;
+    const d = pickDpr();
+    if (d !== DPR) { DPR = d; renderer.setPixelRatio(d); composer.setPixelRatio(d); dustMat.uniforms.uDpr.value = d; glowMat.uniforms.uDpr.value = d; }
+    renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+    bloom.setSize(innerWidth / 2, innerHeight / 2); finish.uniforms.uRes.value.set(innerWidth, innerHeight); fitFov();
+    if (zoomed) { const p = parkPose(); camera.up.copy(UP); setFov(p.fov); camera.position.copy(p.pos); camera.lookAt(p.look); camera.updateMatrixWorld(); placeCrt(); crtMat.uniforms.uBlank.value = 0; revealAt = performance.now() - 500; }
+    else if (zoom) { zoom.fovTo = zoom.dir === 'in' ? parkPose().fov : roomFov(); }
+    kick();
+  });
+}, { passive: true });
 // the close-up render streams in behind the scenes; the live WebGL camera tween blends into it smoothly
 loadTex('/room/projB.jpg').then((t) => { roomMat.uniforms.tB.value = t; roomMat.uniforms.uHasB.value = 1; kick(); }).catch(() => {});
 setTimeout(loadOff, 4000);

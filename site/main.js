@@ -14,7 +14,7 @@ import { voxFor, iconImg, spriteURL } from './lib/icons.js';
 import * as Sound from './lib/sound.js';
 import { getSite } from './lib/site.js?v=26';
 import { installCursors } from './lib/cursors.js';
-import { createWM } from './wm.js?v=26';
+import { createWM } from './wm.js?v=29';
 import { createShell } from './shell.js?v=26';
 
 const params = new URLSearchParams(location.search);
