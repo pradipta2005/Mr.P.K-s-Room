@@ -47,11 +47,11 @@
           text-shadow: 0 1px 6px #000; opacity: 0; transition: opacity .8s; pointer-events: none; white-space: nowrap; }
   #hint.on { opacity: .92; animation: pulse 2.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .55; } }
-  .btn { position: fixed; z-index: 9; color: #fff6e6; font-size: 12px; line-height: 1; text-decoration: none; cursor: pointer; font-family: inherit;
-         border: 1px solid rgba(255,246,230,.32); padding: 8px 13px; border-radius: 999px; background: rgba(16,12,10,.68);
-         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-         box-shadow: 0 4px 16px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.22);
-         opacity: .92; transition: opacity .18s ease, transform .18s cubic-bezier(.22,1,.36,1), background .18s ease, border-color .18s ease; }
+  .btn { position: fixed; z-index: 9; color: #fff6e6; font-size: 12px; line-height: 1.15; text-decoration: none; cursor: pointer; font-family: inherit;
+         border: 1px solid rgba(255,246,230,.36); padding: 8px 13px; border-radius: 999px; background: rgba(16,12,10,.82);
+         box-shadow: 0 4px 14px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.22);
+         box-sizing: border-box; max-width: calc(100vw - 24px);
+         opacity: .94; transition: opacity .18s ease, transform .18s cubic-bezier(.22,1,.36,1), background .18s ease, border-color .18s ease; }
   .btn:hover { opacity: 1; background: rgba(24,18,14,.86); border-color: rgba(255,246,230,.58); transform: translateY(-1px); }
   .btn:active { transform: translateY(0); }
   /* Subtle warm desk-lamp breathing glow (zoomed-out room only) */
@@ -66,10 +66,10 @@
   /* Razor-thin phosphor settle flash on zoom completion */
   #pk-settle-flash {
     position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
-    background: radial-gradient(ellipse at 50% 50%, rgba(212, 240, 255, 0.22) 0%, rgba(180, 224, 255, 0.06) 55%, rgba(0,0,0,0) 100%);
+    background: radial-gradient(ellipse at 50% 50%, rgba(212, 240, 255, 0.12) 0%, rgba(180, 224, 255, 0.02) 55%, rgba(0,0,0,0) 100%);
   }
-  #pk-settle-flash.fire { animation: pk-settle .32s ease-out forwards; }
-  @keyframes pk-settle { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+  #pk-settle-flash.fire { animation: pk-settle .24s ease-out forwards; }
+  @keyframes pk-settle { 0% { opacity: 0.45; } 100% { opacity: 0; } }
   /* Ctrl+K Retro Quick Launcher */
   #pk-cmdk-veil { background: rgba(6, 9, 14, 0.68); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); align-items: flex-start; padding-top: 12vh; }
   #pk-cmdk {
@@ -144,9 +144,9 @@
   #crt.on { opacity: 1; pointer-events: auto; transition: opacity .45s ease; }
   #crt iframe { border: 0; width: 100%; height: 100%; display: block; background: #000; overflow: hidden; }
   #crt .glass { position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.055) 3px),
-                radial-gradient(ellipse at 50% 48%, rgba(255,255,255,.025) 0, rgba(0,0,0,0) 62%, rgba(0,0,0,.42) 100%);
-    box-shadow: inset 0 0 28px rgba(0,0,0,.72), inset 0 0 2px rgba(0,0,0,.95); }
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.04) 3px),
+                radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 68%, rgba(0,0,0,.28) 100%);
+    box-shadow: inset 0 0 18px rgba(0,0,0,.55), inset 0 0 2px rgba(0,0,0,.9); }
   /* hover label, small messages */
   #tip { position: fixed; z-index: 6; pointer-events: none; color: #fff6e6; font-size: 12px; padding: 4px 8px; border-radius: 3px; background: rgba(20,12,6,.82);
          border: 1px solid rgba(255,246,230,.35); opacity: 0; transition: opacity .15s; white-space: nowrap; transform: translateX(0); }
@@ -157,26 +157,28 @@
   #toast { position: fixed; left: 50%; top: 18vh; transform: translateX(-50%); z-index: 8; color: #fff6e6; font-size: 14px; padding: 9px 14px; border-radius: 4px;
            background: rgba(20,12,6,.86); border: 1px solid rgba(255,246,230,.4); opacity: 0; transition: opacity .3s; pointer-events: none; }
   #toast.on { opacity: 1; }
-  /* top-right corner HUD pills inside a flex-wrap group so zero right-edge clipping at any viewport */
-  #pk-top-right { position: fixed; right: 16px; top: 14px; z-index: 9; max-width: calc(100vw - 32px); box-sizing: border-box;
+  /* top-right corner HUD pills clamped safely inside viewport with zero right-edge clipping */
+  #pk-top-right { position: fixed; right: clamp(12px, 2vw, 24px); top: 14px; z-index: 9; max-width: calc(100vw - 24px); box-sizing: border-box;
                   display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
-  #pk-top-right .btn { position: static; white-space: nowrap; }
-  #fast { background: rgba(255, 248, 236, 0.92); color: #241911; border-color: rgba(255,255,255,.7); font-weight: bold; }
-  #fast:hover { background: #fff; color: #16100b; }
+  #pk-top-right .btn { position: static; white-space: normal; text-align: center; }
+  #fast { background: rgba(255, 248, 236, 0.96); color: #1b140e; border-color: rgba(255,255,255,.8); font-weight: bold; }
+  #fast:hover { background: #fff; color: #100c08; }
   #fast .fast-short { display: none; }
-  #pk-tour-btn { background: rgba(16, 12, 10, 0.74); color: #fff6e6; border-color: rgba(255, 246, 230, 0.38); font-weight: bold;
+  #pk-tour-btn { background: rgba(16, 12, 10, 0.84); color: #fff6e6; border-color: rgba(255, 246, 230, 0.42); font-weight: bold;
                  transition: opacity .22s ease, transform .22s ease, background .15s ease, border-color .15s ease; }
-  #pk-tour-btn:hover { background: rgba(36, 94, 220, 0.88); border-color: #fff; }
+  #pk-tour-btn:hover { background: rgba(36, 94, 220, 0.92); border-color: #fff; }
   body.zoomed #pk-tour-btn { opacity: 0; pointer-events: none; transform: translateY(-4px); }
-  #pk-full-desk { position: fixed; right: 16px; bottom: 16px; z-index: 9;
-                  background: rgba(16, 12, 10, 0.78); color: #fff6e6; border-color: rgba(255, 246, 230, 0.42);
-                  font-weight: bold; font-size: 11.5px; padding: 7px 12px; white-space: nowrap;
+  #pk-full-desk { position: fixed; right: clamp(12px, 2vw, 24px); bottom: 16px; z-index: 9;
+                  max-width: calc(100vw - 24px); box-sizing: border-box;
+                  background: rgba(16, 12, 10, 0.86); color: #fff6e6; border-color: rgba(255, 246, 230, 0.46);
+                  font-weight: bold; font-size: 11.5px; padding: 7px 12px; white-space: normal;
                   opacity: 0; pointer-events: none; transform: translateY(6px);
                   transition: opacity .24s ease, transform .24s ease, background .15s ease, border-color .15s ease; }
-  #pk-full-desk:hover { background: rgba(36, 94, 220, 0.90); border-color: #fff; transform: translateY(-1px); }
+  #pk-full-desk:hover { background: rgba(36, 94, 220, 0.94); border-color: #fff; transform: translateY(-1px); }
   #pk-full-desk:focus-visible, #pk-tour-btn:focus-visible, #fast:focus-visible { outline: 2px solid #8bb4ff; outline-offset: 2px; }
   body.zoomed #pk-full-desk { opacity: 1; pointer-events: auto; transform: translateY(0); }
   body.pk-tour-on #pk-full-desk { opacity: 0; pointer-events: none; transform: translateY(6px); }
+  @media (min-width: 761px) { #pk-top-right .btn, #pk-full-desk { white-space: nowrap; } }
   @media (max-width: 760px) {
     #fast .fast-full { display: none; }
     #fast .fast-short { display: inline; }
@@ -578,6 +580,6 @@
   <div id="crt"><div class="glass"></div></div>
   <div id="fade"></div>
   <noscript><p style="color:#fff">Pradipta Khan: Data · AI · Engineering. <a href="/" style="color:#9cf">Open the portfolio</a></p></noscript>
-  <script type="module" src="/room/room.js?v=27"></script>
+  <script type="module" src="/room/room.js?v=28"></script>
 </body>
 </html>

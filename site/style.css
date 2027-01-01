@@ -214,12 +214,16 @@ html.kz-shield iframe, html.kz-dragging iframe { pointer-events: none !important
 html.kz-dragging, html.kz-dragging * { user-select: none !important; -webkit-user-select: none !important; }
 
 /* core dialogs */
-.kz-dialog { padding: 16px 16px 12px; font: 12px/1.4 var(--ui-font); color: #000; background: var(--luna-body); box-shadow: inset 0 1px 0 #fff; }
-.kz-dialog-msg { display: flex; gap: 14px; align-items: flex-start; }
-.kz-dialog-msg p { margin: 0; }
+.kz-dialog { padding: 16px 16px 12px; font: 12px/1.45 var(--ui-font); color: #1A1A1A; background: #F4F3EE; box-shadow: inset 0 1px 0 #fff; }
+.kz-dialog h1, .kz-dialog h2, .kz-dialog strong, .kz-dialog b { color: #1A1A1A; }
+.kz-dialog-msg { display: flex; gap: 14px; align-items: flex-start; color: #1A1A1A; }
+.kz-dialog-msg p { margin: 0; color: #333333; }
 .kz-dialog-ico canvas { width: 32px; height: auto; display: block; }
-.kz-dialog-detail { color: #5b5a52; font-size: 11px; margin-top: 6px !important; }
+.kz-dialog-detail { color: #333333; font-size: 11px; margin-top: 6px !important; }
 .kz-dialog-btns { display: flex; justify-content: center; gap: 7px; margin-top: 16px; }
+.kz-win-welcome .titlebar { background: linear-gradient(180deg, #0054E3 0%, #2B72EA 48%, #0F5CD5 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); color: #fff; }
+.kz-win-welcome .kz-dialog-btns .xp-btn { border-color: #1A449C; color: #1A1A1A; font-weight: bold; }
+.kz-win-welcome .kz-dialog-btns .xp-btn.default { border-color: #0E3A9A; color: #0B2D78; }
 .kz-props .kz-dialog-btns { justify-content: flex-end; }
 .kz-props .xp-groupbox + .xp-groupbox { margin-top: 10px; }
 .tod-row { display: flex; gap: 10px; justify-content: space-between; }
