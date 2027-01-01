@@ -15,7 +15,7 @@ const params = new URLSearchParams(location.search);
 const SHOT = params.has('shot');
 // The room is a 2800 px render: past roughly 1560 canvas pixels of height there is no more detail to show, only more
 // work for the graphics card (a 4K or Retina screen would otherwise draw three to four times the pixels for nothing).
-const pickDpr = () => (SHOT ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 2, Math.max(0.75, 1560 / innerHeight)));
+const pickDpr = () => (SHOT ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio || 1, 1.5, Math.max(0.75, 1560 / innerHeight)));
 let DPR = pickDpr();
 const MAX_FOV = 67;                                   // the seat render covers 72°, so every screen shape stays inside it
 const B = (a) => new THREE.Vector3(a[0], a[2], -a[1]); // Blender (x, y, z-up) -> three (x, y-up, z)
@@ -798,7 +798,7 @@ addEventListener('pointermove', (e) => {
   pendingMove = (zoom || zoomed || e.target !== renderer.domElement) ? null : [e.clientX, e.clientY];
   if (!pendingMove && hover) setHover(null);
   kick();
-});
+}, { passive: true });
 addEventListener('click', (e) => {
   if (zoomed || zoom || e.target !== renderer.domElement) return;
   const k = pick(e.clientX, e.clientY);
@@ -810,7 +810,7 @@ document.getElementById('full').addEventListener('click', (e) => { e.stopPropaga
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 let keyBuf = [], typed = '', lastInput = performance.now();
 const awake = () => { lastInput = performance.now(); };
-addEventListener('pointermove', awake); addEventListener('pointerdown', awake);
+addEventListener('pointermove', awake, { passive: true }); addEventListener('pointerdown', awake, { passive: true });
 addEventListener('keydown', (e) => {
   awake();
   if (!zoomed && !e.metaKey && !e.ctrlKey) {
@@ -1249,7 +1249,10 @@ function hit(ev) {
   } catch (_) {}
 }
 addEventListener('pagehide', () => hit('end'));
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hit('end'); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { hit('end'); running = false; }
+  else if (!zoomed) kick();
+});
 
 // a personal link: the note on the monitor greets them, and the computer opens what they should see first
 let linkTarget = null, usedLinkTarget = false;
@@ -1268,8 +1271,9 @@ let last = t0, running = false, firstFrame = true, halfTick = false, lipCur = 0;
 const look = new THREE.Vector3(), par = new THREE.Vector3();
 setTimeout(() => { if (bootT < 0) { bootT = 0; power = 0.001; } }, SHOT ? 0 : 900);
 setTimeout(() => { if (!zoom && !zoomed) hint.classList.add('on'); }, 2400);
-function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+function kick() { if (!running && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
 function frame(now) {
+  if (document.hidden) { running = false; return; }
   // while the room just sits there (no pointer movement, no camera move) the slow drift, dust and twinkle are drawn at
   // half rate: it looks the same and halves the load
   if (!SHOT && !firstFrame && !zoom && !zoomed && now - lastInput > 1500 && (halfTick = !halfTick)) { requestAnimationFrame(frame); return; }

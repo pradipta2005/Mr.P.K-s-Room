@@ -338,17 +338,38 @@ html.kz-dragging, html.kz-dragging * { user-select: none !important; -webkit-use
 .vol-mute { font-size: 11px; }
 .kz-fxpop { display: flex; flex-direction: column; gap: 7px; }
 .kz-tip { position: fixed; z-index: 45; max-width: 300px; padding: 2px 6px 3px; background: #ffffe1; color: #000; border: 1px solid #000; font: 11px/1.35 var(--ui-font); white-space: pre-line; box-shadow: 2px 2px 2px rgba(0,0,0,.25); pointer-events: none; }
-.kz-balloon { position: fixed; bottom: 54px; z-index: 34; width: 292px; padding: 8px 10px 11px; background: #ffffe1; color: #000; border: 1px solid #000; border-radius: 7px; font: 11px/1.4 var(--ui-font); box-shadow: 3px 3px 6px rgba(0,0,0,.3); animation: kz-balloon .3s ease-out; }
-.kz-balloon::before, .kz-balloon::after { content: ""; position: absolute; right: 38px; border: solid transparent; }
-.kz-balloon::before { bottom: -15px; border-width: 15px 0 0 15px; border-top-color: #000; }
-.kz-balloon::after { bottom: -13px; right: 39px; border-width: 13px 0 0 13px; border-top-color: #ffffe1; }
-@keyframes kz-balloon { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.bl-head { display: flex; align-items: center; gap: 6px; font-weight: bold; }
+/* Refined Windows XP Luna / glass-matte Welcome balloon (zero harsh glow, zero backdrop blur) */
+.kz-balloon {
+  position: fixed; bottom: 54px; z-index: 34; width: 300px; padding: 0; overflow: hidden;
+  background: #F4F3EE; color: #1B1B1B;
+  border: 1px solid #1248B8; border-radius: 7px 7px 5px 5px;
+  font: 11.5px/1.45 var(--ui-font);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.16);
+  animation: kz-balloon .2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.kz-balloon::before, .kz-balloon::after { content: none; }
+@keyframes kz-balloon { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.bl-head {
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+  background: linear-gradient(180deg, #0054E3 0%, #2B72EA 48%, #0F5CD5 100%);
+  color: #fff; font-weight: bold; font-size: 11.5px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-bottom: 1px solid #0C3F9C;
+}
+.bl-text { padding: 9px 11px 11px; color: #1B1B1B; }
 .bl-ico canvas { width: 16px; display: block; }
-.bl-x { margin-left: auto; width: 14px; height: 14px; padding: 0; border: 1px solid #b7b39a; border-radius: 2px; background: #fff; position: relative; cursor: inherit; }
-.bl-x::before, .bl-x::after { content: ""; position: absolute; left: 2px; top: 5px; width: 8px; height: 1.6px; background: #555; transform: rotate(45deg); }
+.bl-x {
+  margin-left: auto; width: 16px; height: 16px; padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.72); border-radius: 3px;
+  background: linear-gradient(180deg, #E88974 0%, #D44027 55%, #B52712 100%);
+  position: relative; cursor: inherit;
+  transition: transform .15s ease, opacity .15s ease;
+}
+.bl-x::before, .bl-x::after { content: ""; position: absolute; left: 3px; top: 6.5px; width: 8px; height: 1.5px; background: #fff; transform: rotate(45deg); }
 .bl-x::after { transform: rotate(-45deg); }
-.bl-x:hover { background: #f05a3c; border-color: #a52a10; }
+.bl-x:hover { transform: scale(1.06); }
 .bl-x:hover::before, .bl-x:hover::after { background: #fff; }
 .bl-text { margin-top: 5px; padding-left: 22px; }
 

@@ -104,7 +104,7 @@ function makeSun(target, extent, mapSize, radius) {
   l.shadow.normalBias = 1.0;
   return l;
 }
-const sun = makeSun(new THREE.Vector3(-60, -160, -650), 1900, 4096, 3);
+const sun = makeSun(new THREE.Vector3(-60, -160, -650), 1900, ROOM ? 1024 : 2048, 3);
 sun.shadow.camera.layers.set(LAYER_SHADOW); // only the cheap shadow proxies are drawn into the shadow map
 scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xb4d4ff, 0x40702a, params.has('noamb') ? 0 : Number(params.get('hemi') || 0.16));
@@ -342,7 +342,7 @@ fxScene.environment = new THREE.PMREMGenerator(fxRenderer).fromScene(W.makeEnvSc
 const FX_ENV_SLAB = 0.16, FX_HEMI_SLAB = 0.16, FX_ENV_CURSOR = 0.18, FX_HEMI_CURSOR = 0.20; // slabs match the world rig
 fxScene.environmentIntensity = FX_ENV_CURSOR;
 const DLG_POS = screenToPlaneZ(800 * KX, 452 * KY, 0).round();
-const fxSun = makeSun(DLG_POS.clone(), 700, 2048, 4);
+const fxSun = makeSun(DLG_POS.clone(), 700, 1024, 4);
 fxSun.shadow.camera.layers.set(LAYER_CURSOR); // only the cursor casts onto window faces
 const fxHemi = new THREE.HemisphereLight(0xb4d4ff, 0x40702a, FX_HEMI_CURSOR);
 [fxSun, fxHemi].forEach((l) => l.layers.enableAll());
